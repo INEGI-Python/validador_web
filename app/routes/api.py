@@ -1,4 +1,3 @@
-import tempfile
 from pathlib import Path
 import json 
 from flask import send_from_directory,Blueprint, Response, current_app, jsonify, request
@@ -7,12 +6,9 @@ from tkinter import Tk, filedialog
 from  concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import uuid
-import geopandas as geo
 
 from app.services.geospatial import (
-    SHAPEFILE_COMPONENTS,
-    convert_geopackage_layers,
-    convert_to_geoparquet,
+    convert_geopackage_layer_to_parquet,
     list_geopackage_layers,
     reproject_geopackage_layers,
     reproject_layer,
@@ -76,16 +72,16 @@ def get_rules():
         return jsonify(ok=False, message=str(exc)), 500
 
 
-@api_bp.post("/rules")
-def create_layer_rules():
-    try:
-        layer_name, rules = add_layer_rules(request.get_json(silent=True))
-        return jsonify(ok=True, layer=layer_name, rules=rules), 201
-    except ValueError as exc:
-        return jsonify(ok=False, message=str(exc)), 400
-    except RuntimeError as exc:
-        current_app.logger.exception("No se pudo guardar la configuración de reglas.")
-        return jsonify(ok=False, message=str(exc)), 500
+# @api_bp.post("/rules")
+# def create_layer_rules():
+#     try:
+#         layer_name, rules = add_layer_rules(request.get_json(silent=True))
+#         return jsonify(ok=True, layer=layer_name, rules=rules), 201
+#     except ValueError as exc:
+#         return jsonify(ok=False, message=str(exc)), 400
+#     except RuntimeError as exc:
+#         current_app.logger.exception("No se pudo guardar la configuración de reglas.")
+#         return jsonify(ok=False, message=str(exc)), 500
 
 
 @api_bp.patch("/rules/<layer_name>")
@@ -139,19 +135,6 @@ def gpkg_layers():
         return jsonify(ok=False, message="Ocurrió un error al consultar el GeoPackage."), 500
 
 
-@api_bp.post("/reproject")
-def reproject():
-    data = json.loads(request.get_data())
-    gpkg = Path(data.get("gpkg",""))
-    selected_layers=data.get("layers", [])
-    epsg = data.get("epsg","")
-    def operation(source, directory, selected_layers):
-        if source.suffix.lower() == ".gpkg":
-            return reproject_geopackage_layers(Path(source), epsg, selected_layers, Path(directory))
-        return reproject_layer(Path(source), epsg, Path(directory))
-
-    return jsonify(ok=True, result=operation(gpkg, tempfile.mkdtemp(prefix="capa-reproyectada-", dir=current_app.config["RESULTS_FOLDER"]),selected_layers))
-
 
 @api_bp.get("/download/<job_id>/<filename>")
 def download(job_id, filename):
@@ -190,24 +173,37 @@ def seleccionar_archivo(multi):
     return jsonify({"ok":True,"ruta":ruta})
 
 
-ejecutor = ThreadPoolExecutor(max_workers=4)
+ejecutor = ThreadPoolExecutor(max_workers=1)
 tareas = {}
 tareas_bloqueada = Lock() 
 
-#@api_bp.post("/convert")
-def convert(tarea_id:str,datos):
-    # def operation(source, directory, selected_layers):
-    #     print("2-operation",source)
-    #     if source.suffix.lower() == ".gpkg":
-    #         tareas[tarea_id]["estado"]="En Operación"
-    #         tareas[tarea_id]["progreso"] = 1
-    #         tareas[tarea_id]["mensaje"]="Estamos trabajando convirtiendo sus datos"
-    #         print(tareas[tarea_id])
-    #         return convert_geopackage_layers(source, selected_layers, directory)
-    #     return convert_to_geoparquet(Path(source), f"{directory}/{source.stem}.parquet")
-    
+def reproject(tarea_id:str,datos):
     try:
-        tareas[tarea_id]["estado"]="En Operación"
+        tareas[tarea_id]["estado"]="Reproyectando capa:"
+        tareas[tarea_id]["progreso"] = 1
+        tareas[tarea_id]["mensaje"] = "Estamos trabajando reproyectando sus datos"
+        source = datos.get("gpkg","")
+        selected_layers=datos.get("layers", [])
+        gpkg = source.split("/")[-1]
+        output = source.replace(gpkg,"")
+        epsg = datos.get("epsg","")
+        result = reproject_geopackage_layers(Path(source), epsg, selected_layers, Path(output)) if Path(source).suffix.lower() == ".gpkg" else reproject_layer(Path(source), epsg, Path(output))
+        with tareas_bloqueada:
+            tareas[tarea_id]["estado"] ="Completado"
+            tareas[tarea_id]["progreso"] = 100
+            tareas[tarea_id]["mensaje"] = "Proceso Terminado con éxito"
+            tareas[tarea_id]["resultado"] = result
+    except Exception as exc:
+        with tareas_bloqueada:
+            tareas[tarea_id]["estado"]= "Fallido"
+            tareas[tarea_id]["mensaje"]="Ocurrio un error durante la reproyeccion"
+            tareas[tarea_id]["error"] = str(exc)
+
+
+
+def convert(tarea_id:str,datos):
+    try:
+        tareas[tarea_id]["estado"]="Convirtiendo capa: "
         tareas[tarea_id]["progreso"] = 1
         tareas[tarea_id]["mensaje"]="Estamos trabajando convirtiendo sus datos"
 
@@ -218,9 +214,13 @@ def convert(tarea_id:str,datos):
         print("1-convert ",source,selected_layers,output)
         result = []
         for name in selected_layers:
-            gdf = geo.read_file(source,layer=name)
-            gdf.to_parquet(f"{output}{name}.parquet")
-            result.append(f"{output}{name}.parquet")
+            print(name)
+            tareas[tarea_id]["progreso"] = name
+            output_path = Path(output) / f"{name}.parquet"
+            convert_geopackage_layer_to_parquet(
+                Path(source), name, output_path
+            )
+            result.append(str(output_path))
         #result = operation(source, tempfile.mkdtemp(prefix="capa-", dir=current_app.config["RESULTS_FOLDER"]), selected_layers)
         with tareas_bloqueada:
             tareas[tarea_id]["estado"] ="Completado"
@@ -236,10 +236,7 @@ def convert(tarea_id:str,datos):
 @api_bp.post("/comenzar_tarea")
 def comenzar_tarea():
     data=request.get_json(silent=True) or {}
-    total_pasos = int(data.get("total_pasos",4))
-    total_pasos = max(1,min(total_pasos,20))
     tarea_id = str(uuid.uuid4())
-
     with tareas_bloqueada:
         tareas[tarea_id]={
             "id":tarea_id,
@@ -250,7 +247,7 @@ def comenzar_tarea():
             "error":None
         }
 
-    ejecutor.submit(convert,tarea_id,data)
+    ejecutor.submit(eval(data["accion"]),tarea_id,data)
     return jsonify(tareas[tarea_id]),202
 
 @api_bp.get("/estado_trabajos/<tarea_id>")

@@ -1,9 +1,9 @@
-import argparse
+import pyogrio
 import tkinter as tk
 from tkinter import ttk
 import geopandas as geo
 import dask_geopandas as dgeo
-from dask.distributed import Client
+from dask.distributed import Client, LocalCluster
 from shapely.geometry import Point
 from time import time as t
 
@@ -33,7 +33,7 @@ class Topo:
         self.data_sort.loc[fuera].to_file(f"{self.ruta}errores_{self.capa}.gpkg",layer=k,driver="GPKG")
         self.errores[k] = dict(cantidad=len(fuera),tiempo=f"{round(t()-ini,2)} segundos")
 
-    def dangles(self,k):
+    def nodos_colgantes(self,k):
         ini=t()
         capaValidar = self.data_sort.copy()
         tol = self.reglas.get(k, {}).get('tolerancia', 0.0)
@@ -72,7 +72,7 @@ class Topo:
 
     def pseudonodos(self,k):
         ini=t()
-        dangles=self.dangles("dangles")
+        dangles=self.nodos_colgantes("dangles")
         d_dangles = dgeo.from_geopandas(dangles)
         d_dangles_ord = d_dangles.spatial_shuffle(by="hilbert")
         if self.reglas[k].get("tolerancia", 0) > 0:
@@ -238,11 +238,27 @@ class Topo:
         self.errores[k] = dict(cantidad=len(errores), tiempo=f"{round(t()-ini,2)} segundos")
         return errores
 
+from pathlib import Path
+class operacionesGeometricas:
+    def __init__(self,**datos):
+        self.source=Path(datos["source"])
+        self.operacion = datos["operacion"]
+        self.layer = datos.get("layer","")
+   
+    def convertir2parquet(self):
+        cluster = LocalCluster(n_workers=4,threads_per_worker=1,memory_limit="2.0GB")
+        client = Client(cluster)
+        ddf=dgeo.read_file(self.source,layer=self.layer,chunksize=100_000).to_crs(crs="EPSG:6372")
+        dirOut = self.source.parent.joinpath(self.layer+".parquet")
+        ddf.to_parquet(dirOut,write_index=False,compression="snappy")
+        client.close()
+        cluster.close()
+        return dirOut
+    
+ 
 
-
-
-
-
+# ope=t.operacionesGeometricas(source="E:/Documents/CODIGO_FUENTE/INEGI/Topografica2026/Continuo_Nacional_GPKG/conjunto_de_datos/continuo2025.gpkg",operacion="convertir",layer="\
+#curva_nivel_l")
 
 # def ventana_topologias():
 #     ventana = tk.Tk()

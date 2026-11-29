@@ -39,7 +39,7 @@ def main():
         serve(app, host="0.0.0.0", port=port, threads=4)
     except ImportError as ie:
         print(ie)
-        app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False, threaded=True)
+        app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False, threaded=4)
 
 
 if __name__ == "__main__":

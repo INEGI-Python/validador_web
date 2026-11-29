@@ -7,38 +7,44 @@
       "descripcion": "No debe tener pseudo nodos",
       "excepciones": [
         "No aplica cuando el pseudo nodo tenga dos valores diferentes en los atributos Relación con el suelo, Nombre geográfico, Nombre conocido, Condición o Calificador de posición."
-      ]
+      ],
+      "enabled": true
     },
     "Sobreponerse": {
       "funcion": "topo.sobreponerse('Sobreponerse')",
       "metodo": "sobreponerse",
       "codigo_regla": "RL03",
-      "descripcion": "No debe sobreponerse"
+      "descripcion": "No debe sobreponerse",
+      "enabled": true
     },
     "Sobreponerse_Mismo": {
       "funcion": "topo.sobreponerse_mismo('Sobreponerse_Mismo')",
       "metodo": "sobreponerse_mismo",
       "codigo_regla": "RL06",
-      "descripcion": "No debe sobreponerse consigo mismo"
+      "descripcion": "No debe sobreponerse consigo mismo",
+      "enabled": true
     },
     "Intersecar_Mismo": {
       "funcion": "topo.intersecar_mismo('Intersecar_Mismo')",
       "metodo": "intersecar_mismo",
       "codigo_regla": "RL07",
-      "descripcion": "No debe cruzarse consigo mismo"
+      "descripcion": "No debe cruzarse consigo mismo",
+      "enabled": true
     },
     "Multiparte": {
       "funcion": "topo.multiparte('Multiparte')",
       "metodo": "multiparte",
       "codigo_regla": "RL08",
-      "descripcion": "Debe ser una sola parte"
+      "descripcion": "Debe ser una sola parte",
+      "enabled": true
     },
     "Menor_Tolerancia_Cluster": {
       "funcion": "topo.menor_tolerancia_cluster('Menor_Tolerancia_Cluster')",
       "metodo": "menor_tolerancia_cluster",
       "codigo_regla": "RL0A",
       "descripcion": "Debe ser mayor que la tolerancia del clúster",
-      "tolerancia": 0.001
+      "tolerancia": 0.001,
+      "enabled": true
     },
     "Sobreponerse_Con": {
       "funcion": "topo.sobreponerse_con('Sobreponerse_Con')",
@@ -47,7 +53,8 @@
       "descripcion": "No debe sobreponerse con",
       "capas": [
         "rio_l"
-      ]
+      ],
+      "enabled": true
     },
     "Extremos_No_Conectan": {
       "funcion": "topo.extremos_no_conectan('Extremos_No_Conectan')",
@@ -59,7 +66,8 @@
       ],
       "excepciones": [
         "No aplica cuando el objeto Pozo de agua se encuentre fuera de un radio de 5 metros."
-      ]
+      ],
+      "enabled": true
     },
     "Fuera_De": {
       "funcion": "topo.fueraDe('Fuera_De')",
@@ -68,7 +76,8 @@
       "descripcion": "Debe estar dentro de",
       "capas": [
         "poligono_nacional_a"
-      ]
+      ],
+      "enabled": true
     }
   },
   "aparato_volcanico_p": {
@@ -3561,56 +3570,56 @@
       "metodo": "pseudonodos",
       "codigo_regla": "RL01",
       "descripcion": "No debe tener pseudo nodos",
-      "enabled":true
+      "enabled": true
     },
     "Nodos_Colgantes": {
       "funcion": "topo.nodos_colgantes('Nodos_Colgantes')",
       "metodo": "nodos_colgantes",
       "codigo_regla": "RL02",
       "descripcion": "No debe tener nodos colgantes (dangles)",
-      "enabled":true
+      "enabled": true
     },
     "Sobreponerse": {
       "funcion": "topo.sobreponerse('Sobreponerse')",
       "metodo": "sobreponerse",
       "codigo_regla": "RL03",
       "descripcion": "No debe sobreponerse",
-      "enabled":true
+      "enabled": true
     },
     "Intersecar": {
       "funcion": "topo.intersecar('Intersecar')",
       "metodo": "intersecar",
       "codigo_regla": "RL04",
       "descripcion": "No debe cruzarse",
-      "enabled":true
+      "enabled": true
     },
     "Intersecar_Tocar_Interior": {
       "funcion": "topo.intersecar_tocar_interior('Intersecar_Tocar_Interior')",
       "metodo": "intersecar_tocar_interior",
       "codigo_regla": "RL05",
       "descripcion": "No debe cruzarse ni tocar su interior",
-      "enabled":true
+      "enabled": true
     },
     "Sobreponerse_Mismo": {
       "funcion": "topo.sobreponerse_mismo('Sobreponerse_Mismo')",
       "metodo": "sobreponerse_mismo",
       "codigo_regla": "RL06",
       "descripcion": "No debe sobreponerse consigo mismo",
-      "enabled":true
+      "enabled": true
     },
     "Intersecar_Mismo": {
       "funcion": "topo.intersecar_mismo('Intersecar_Mismo')",
       "metodo": "intersecar_mismo",
       "codigo_regla": "RL07",
       "descripcion": "No debe cruzarse consigo mismo",
-      "enabled":true
+      "enabled": true
     },
     "Multiparte": {
       "funcion": "topo.multiparte('Multiparte')",
       "metodo": "multiparte",
       "codigo_regla": "RL08",
       "descripcion": "Debe ser una sola parte",
-      "enabled":true
+      "enabled": true
     },
     "Menor_Tolerancia_Cluster": {
       "funcion": "topo.menor_tolerancia_cluster('Menor_Tolerancia_Cluster')",
@@ -3618,7 +3627,7 @@
       "codigo_regla": "RL0A",
       "descripcion": "Debe ser mayor que la tolerancia del clúster",
       "tolerancia": 0.001,
-      "enabled":true
+      "enabled": true
     },
     "Fuera_De": {
       "funcion": "topo.fueraDe('Fuera_De')",
@@ -3628,7 +3637,7 @@
       "capas": [
         "poligono_nacional_a"
       ],
-      "enabled":true
+      "enabled": true
     }
   },
   "curva_de_nivel_batimetrica_l": {
@@ -6706,8 +6715,7 @@
         "poligono_nacional_a"
       ],
       "enabled": true
-    },
-    "_enabled": true
+    }
   },
   "barra_p": {
     "No_Separado": {

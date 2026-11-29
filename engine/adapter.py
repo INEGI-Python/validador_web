@@ -47,7 +47,7 @@ def _run_rule(topo, rule_name, rule):
     getattr(topo, expression.func.attr)(expression.args[0].value)
 
 
-def validate_layer(folder: Path, layer_name: str, layer_rules:str):
+def validate_layer(folder: Path, layer_name: str, layer_rules:dict):
     if IMPORT_ERROR:
         raise RuntimeError(
             "Falta integrar engine/topologias.py. "

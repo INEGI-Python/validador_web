@@ -134,7 +134,7 @@ function setFiles(res) {
         let $item = $('<div>').addClass('file').attr("id",i.toString());
         let $name =  $("<div>").html($('<strong>').html(rutas[rutas.length-1])).addClass("nom parquet");
         let $eliminar = $("<div>").html($("<i>").addClass("fa-solid fa-trash fa-float")).addClass("del parquet")
-        $item.append($name).append($eliminar.on("click",e=>{ alert(i+"- Nooooooooooooooooooooooo")}))
+        $item.append($name).append($eliminar.on("click",e=>{console.log(e); $(e.currentTarget.parentNode).remove(); alert(i+"- Nooooooooooooooooooooooo")}))
         $list.append($item);
     });
     $vali.removeAttr("disabled")
@@ -172,7 +172,7 @@ $selParquet.on("click",e=>{ $.get("api/seleccionar_archivo/1").done(setFiles) })
 
 
 
-function connectToolForm(formId, statusId, endpoint, progressMessage, successMessage) {
+function connectToolForm(formId, statusId, endpoint, progressMessage, accion) {
     const toolForm = document.querySelector(`#${formId}`);
     const toolStatus = document.querySelector(`#${statusId}`);
     const toolButton = toolForm.querySelector('.primary')
@@ -202,7 +202,7 @@ function connectToolForm(formId, statusId, endpoint, progressMessage, successMes
         try {
             const res = await fetch(`/api/estado_trabajos/${encodeURIComponent(jobId)}`);
             const data = await res.json();
-            toolStatus.innerHTML += " .";
+            toolStatus.innerHTML += data.progreso+" .";
 
             if (data.estado === "Completado") {
                 stopPolling();
@@ -210,20 +210,6 @@ function connectToolForm(formId, statusId, endpoint, progressMessage, successMes
                 data.resultado.forEach(d=>salida+= d+"<br>")
                 toolButton.innerHTML="Convertir a GeoParquet"
                 toolStatus.innerHTML = data.mensaje + "<br>"+ salida
-
-
-
-                // let id_job = data.resultado.split("\\")
-                // let miArch = id_job[id_job.length-1]
-                
-                // const url = `api/descargar/${miArch}`;
-                // const downloadLink = document.createElement('a');
-                // downloadLink.href = url;
-                // downloadLink.download = miArch;
-                // document.body.appendChild(downloadLink);
-                // downloadLink.click();
-                // downloadLink.remove();
-                // setTimeout(() => URL.revokeObjectURL(url), 1000);
 
             } else if (data.estado === "Fallido") {
                 stopPolling();
@@ -268,11 +254,11 @@ function connectToolForm(formId, statusId, endpoint, progressMessage, successMes
         toolButton.disabled=true
         toolStatus.classList.remove('error');
         toolStatus.textContent = progressMessage;
-        var datos = {gpkg:fileSelect.textContent, layers: $capas }
+        var datos = {gpkg:fileSelect.textContent, layers: $capas, accion:accion }
         if ($este.attr("id")=="btnReproject"){
             try{
                 const epsg = toolForm.querySelector('#targetCrs')
-                datos["epsg"] =epsg.value 
+                datos["epsg"] = epsg.value 
             }catch(error){
                 toolStatus.classList.add('error');
                 toolStatus.textContent = "Debe escribir un EPSG y este debe ser correcto"
@@ -282,7 +268,7 @@ function connectToolForm(formId, statusId, endpoint, progressMessage, successMes
         }
         try {
             toolButton.innerHTML='<i class="fa-solid fa-spinner fa-spin-pulse fa-3x"></i>'
-            const response = await fetch(endpoint, {
+            await fetch(endpoint, {
                 method: 'POST',
                 body: JSON.stringify(datos),
                 headers: {
@@ -308,14 +294,14 @@ connectToolForm(
     'convertStatus',
     '/api/comenzar_tarea',
     'Convirtiendo capa...',
-    'Conversión terminada....  Ha comenzado la descarga.',
+    'convert',
 );
 connectToolForm(
     'reprojectLayerForm',
     'reprojectStatus',
-    '/api/reproject',
+    '/api/comenzar_tarea',
     'Reproyectando capa...',
-    'Reproyección terminada...  Ha comenzado la descarga.',
+    'reproject',
 );
 
 
@@ -386,7 +372,7 @@ async function loadRuleConfiguration(payload) {
     }
 
     try {
-        if (!response.ok || !payload.ok) {
+        if (!payload.ok) {
             throw new Error(payload.message || 'No se pudieron cargar las reglas.');
         }
 

@@ -18,6 +18,7 @@ La web acepta uno o varios `.parquet`. El nombre base del fichero se usa como no
 
 - **Convertir a GeoParquet** acepta `.geojson`, `.json`, `.gpkg` y Shapefile. Conserva el CRS y las coordenadas de origen. Si el GeoPackage contiene varias capas, se usa la primera; para Shapefile se deben cargar juntos `.shp`, `.shx` y `.dbf` (los archivos `.prj` y `.cpg` son opcionales).
 - **Reproyectar capa** acepta GeoParquet, GeoJSON, GeoPackage y Shapefile. Requiere que la capa declare un CRS de origen y recibe el código EPSG de destino. El resultado conserva el formato de origen; las reproyecciones de Shapefile se descargan como ZIP.
+- La conversión y reproyección de GeoPackages procesan bloques de 1.000 entidades y las tareas se ejecutan en serie para reducir el consumo de memoria.
 - Ambas operaciones se envían mediante `POST` a `/api/convert` y `/api/reproject`. El resultado se descarga al terminar y los archivos temporales se eliminan al cerrar la respuesta.
 
 ## Configuración de reglas
