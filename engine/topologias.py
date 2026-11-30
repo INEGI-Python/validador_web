@@ -25,7 +25,8 @@ class Topo:
     def fueraDe(self,k):
         ini=t()
         print(f"Si la capa {self.capa.upper()} se encuentra {k} la capa  {self.reglas[k].get('capas',None)[0]}, usando una tolerancia de {self.reglas[k].get('tolerancia', 0.0 )} con las siguientes excepciones {self.reglas[k].get('excepciones',"NINGUNA")}")
-        pol_nal = dgeo.read_parquet(f"{self.ruta}{self.reglas[k].get('capas')[0]}.parquet",columns=['geoid','geometry']).to_crs(self.data_sort.crs)
+        ##{self.ruta}{self.reglas[k].get('capas')[0]}
+        pol_nal = dgeo.read_parquet("poligono_nacional_a.parquet",columns=['geoid','geometry']).to_crs(self.data_sort.crs)
         pol_nal_ordenado = pol_nal.spatial_shuffle(by="hilbert")
         dentro = dgeo.sjoin(self.data_sort,pol_nal_ordenado,  how="inner", predicate="within")
         idx_dentro = list(dentro.index)
@@ -242,63 +243,27 @@ from pathlib import Path
 class operacionesGeometricas:
     def __init__(self,**datos):
         self.source = Path(datos["source"])
-        self.metodo = datos["metodo"]
         self.layer = datos.get("layer","")
+        self.crs = datos.get("crs","")
+        self.metodo = datos["metodo"]
+        getattr(self,self.metodo)()
    
     def convertir2parquet(self):
-        cluster = LocalCluster(n_workers=4,threads_per_worker=1,memory_limit="2.0GB")
-        client = Client(cluster)
-        ddf = dgeo.read_file(self.source,layer=self.layer,chunksize=100_000).to_crs(crs="EPSG:6372")
-        dirOut = self.source.parent.joinpath(self.layer+".parquet")
-        ddf.to_parquet(dirOut,write_index=False,compression="snappy")
-        client.close()
-        cluster.close()
-        return dirOut
-    
- 
+        ddf = dgeo.read_file(self.source,layer=self.layer,npartitions=8)
+        ddf6372 = ddf.to_crs(crs="EPSG:6372") if ddf.crs.to_string()!="EPSG:6372" else ddf
+        self.dirOut = self.source.parent.joinpath(self.layer+".parquet")
+        dgeo.to_parquet(ddf6372,self.dirOut,overwrite=True,ignore_divisions=True,name_function=lambda x:f"{self.layer}_{x+1}.parquet")
 
-# ope=t.operacionesGeometricas(source="E:/Documents/CODIGO_FUENTE/INEGI/Topografica2026/Continuo_Nacional_GPKG/conjunto_de_datos/continuo2025.gpkg",operacion="convertir",layer="\
-#curva_nivel_l")
-
-# def ventana_topologias():
-#     ventana = tk.Tk()
-#     ventana.title("Topologías disponibles")
-#     ventana.geometry("350x450")
-#     tk.Label(ventana, text="Capas a validar").pack(pady=8)
-#     selector = ttk.Combobox(ventana, values=list(topologicas), state="readonly")
-#     selector.pack(fill=tk.X, padx=10, pady=10)
-
-#     def ejecutar(_evento=None):
-#         capa = selector.get()
-#         if capa:
-#             ventana.destroy()
-#             inicio(argparse.Namespace(capa=capa))
-
-#     selector.bind("<<ComboboxSelected>>", ejecutar)
-#     ventana.mainloop()
-        
-
-# if __name__=="__main__":
-#     args = argparse.ArgumentParser(description="Validacion de reglas topologicas")
-#     args.add_argument("--capa",type=str,help="Nombre de la capa a validar")
-#     _a = args.parse_args()
-#     if _a.capa:
-#         inicio(_a)
-#     else:
-#         ventana_topologias()
-
-
-
-
-
-#  python reglas.py --capa 
-
-
-    # ['acueducto_l', 'aerodromo_a', 'area_publica_a', 'banco_mater_p', 'banco_nivel_p', 'bordo_l', 'camino_l', 'canal_a', 'canal_l', 'carretera_l', 'cementerio_a', 'cementerio_p', 'conducto_l', 'corriente_ag_a',
-    # 'corriente_ag_l', 'corriente_de_p', 'cuerpo_agua_a', 'curva_nivel_l', 'deposito_des_p', 'edifica_cult_a', 'edifica_cult_p', 'edificacion_a', 'edificacion_p', 'elemento_ins_a', 'elemento_ins_p', 'emisor_senal_p',
-    # 'enlace_fluvi_l', 'entrada_cavi_p', 'escuela_a', 'escuela_p', 'est_ferrocarril_a', 'est_ferrocarril_p', 'est_geo_grav_p', 'est_geo_hor_p', 'estacion_abast_p', 'estacion_tel_p', 'estanque_a', 'estruc_eleva_p', 
-    # 'fango_a', 'form_rel_su_a', 'form_rel_su_p', 'funicular_l', 'granja_a', 'ins_aduanal_a', 'ins_aduanal_p', 'ins_bombeo_a', 'ins_bombeo_p', 'ins_deportiv_a', 'ins_deportiv_p', 'ins_diversa_a', 'ins_diversa_p', 
-    # 'ins_industr_a', 'ins_portuar_a', 'ins_portuar_l', 'limite_intna_l', 'linea_costa_l', 'linea_transm_l', 'localidad_a', 'localidad_p', 'malpais_a', 'manantial_p', 'manzana_a', 'mina_p', 'mojonera_p', 'muro_contenc_l',
-    # 'pantano_a', 'pista_aviaci_a', 'pista_aviaci_l', 'pista_carrer_l', 'planta_agua_a', 'planta_gener_a', 'planta_gener_p', 'plaza_cobro_p', 'pozo_p', 'presa_l', 'puente_l', 'punto_acotad_p', 'rasgo_arqueo_a', 
-    # 'rasgo_arqueo_p', 'referencia_g_p', 'salina_a', 'salto_agua_l', 'salto_agua_p', 'servicio_med_a', 'servicio_med_p', 'subesta_elec_a', 'subesta_elec_p', 'tanque_a', 'tanque_p', 'terreno_suje_a', 'tunel_l', 'vado_p', 
-    # 'via_ferrea_l', 'vialidad_l', 'zona_a']
+    def reproyectar(self):
+        tmp = geo.read_file(self.source,layer=self.layer,rows=1) if self.source.suffix==".gpkg" else geo.read_file(self.source,rows=1)
+        if tmp.crs.to_string()==self.crs:
+            print(tmp.crs.to_string())
+            self.dirOut = f"La capa {self.layer} ya se tienen una sistema de coordenadas {self.crs}"
+        else:
+            ddf = geo.read_file(self.source,layer=self.layer).to_crs(crs=self.crs) if self.source.suffix == ".gpkg" else geo.read_file(self.source).to_crs(crs=self.crs)
+            if self.source.suffix ==".gpkg":
+                self.dirOut = f"{self.source}  capa: {self.layer}_{self.crs.split(":")[1]}"  
+                ddf.to_file(self.source,layer=f"{self.layer}_{self.crs.split(":")[1]}",driver="GPKG",overwrite=True)
+            else:
+                self.dirOut = self.source.parent.joinpath(f"{self.layer}_{self.crs.split(":")[1]}{self.source.suffix}")
+                ddf.to_file(self.dirOut,driver="ESRI Shapefile")

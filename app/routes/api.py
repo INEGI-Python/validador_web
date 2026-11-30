@@ -6,6 +6,7 @@ from tkinter import Tk, filedialog
 from  concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import uuid
+from engine.topologias import operacionesGeometricas as og
 
 from app.services.geospatial import (
     convert_geopackage_layer_to_parquet,
@@ -179,15 +180,20 @@ tareas_bloqueada = Lock()
 
 def reproject(tarea_id:str,datos):
     try:
-        tareas[tarea_id]["estado"]="Reproyectando capa:"
-        tareas[tarea_id]["progreso"] = 1
-        tareas[tarea_id]["mensaje"] = "Estamos trabajando reproyectando sus datos"
+        tareas[tarea_id]["estado"]="Reproyectando"
         source = datos.get("gpkg","")
         selected_layers=datos.get("layers", [])
         gpkg = source.split("/")[-1]
         output = source.replace(gpkg,"")
-        epsg = datos.get("epsg","")
-        result = reproject_geopackage_layers(Path(source), epsg, selected_layers, Path(output)) if Path(source).suffix.lower() == ".gpkg" else reproject_layer(Path(source), epsg, Path(output))
+        crs = datos.get("epsg","")
+
+        #result = reproject_geopackage_layers(Path(source), epsg, selected_layers, Path(output)) if Path(source).suffix.lower() == ".gpkg" else reproject_layer(Path(source), epsg, Path(output))
+        result=[]
+        for name in selected_layers:
+            print(name)
+            tareas[tarea_id]["mensaje"] = f"Reproyectando Capa: {name}"
+            result.append(str(og(source=source,layer=name,metodo="reproyectar",crs=crs).dirOut))
+
         with tareas_bloqueada:
             tareas[tarea_id]["estado"] ="Completado"
             tareas[tarea_id]["progreso"] = 100
@@ -203,25 +209,15 @@ def reproject(tarea_id:str,datos):
 
 def convert(tarea_id:str,datos):
     try:
-        tareas[tarea_id]["estado"]="Convirtiendo capa: "
-        tareas[tarea_id]["progreso"] = 1
-        tareas[tarea_id]["mensaje"]="Estamos trabajando convirtiendo sus datos"
-
+        tareas[tarea_id]["estado"]="Ejecutando"
         source= datos.get("gpkg", "")
         selected_layers=datos.get("layers", [])
-        gpkg = source.split("/")[-1]
-        output = source.replace(gpkg,"")
-        print("1-convert ",source,selected_layers,output)
+
         result = []
         for name in selected_layers:
             print(name)
-            tareas[tarea_id]["progreso"] = name
-            output_path = Path(output) / f"{name}.parquet"
-            convert_geopackage_layer_to_parquet(
-                Path(source), name, output_path
-            )
-            result.append(str(output_path))
-        #result = operation(source, tempfile.mkdtemp(prefix="capa-", dir=current_app.config["RESULTS_FOLDER"]), selected_layers)
+            tareas[tarea_id]["mensaje"] = f"Convirtiendo Capa: {name}"
+            result.append(str(og(source=source,layer=name,metodo="convertir2parquet").dirOut))
         with tareas_bloqueada:
             tareas[tarea_id]["estado"] ="Completado"
             tareas[tarea_id]["progreso"] = 100
@@ -232,7 +228,8 @@ def convert(tarea_id:str,datos):
             tareas[tarea_id]["estado"]= "Fallido"
             tareas[tarea_id]["mensaje"]="Ocurrio un error durante el proceso"
             tareas[tarea_id]["error"] = str(exc)
- 
+
+
 @api_bp.post("/comenzar_tarea")
 def comenzar_tarea():
     data=request.get_json(silent=True) or {}
@@ -244,7 +241,8 @@ def comenzar_tarea():
             "progreso":0,
             "mensaje":"Tarea iniciada....",
             "resultado":None,
-            "error":None
+            "error":None,
+            "contador":1
         }
 
     ejecutor.submit(eval(data["accion"]),tarea_id,data)
@@ -253,11 +251,15 @@ def comenzar_tarea():
 @api_bp.get("/estado_trabajos/<tarea_id>")
 def estado_trabajos(tarea_id:str):
     with tareas_bloqueada:
+        tareas[tarea_id]["contador"]+=1
         tarea=tareas.get(tarea_id)
         if not tarea:
             return jsonify({"error":"Tarea no encontrada"}),404
+        tarea["mensaje"] += "."
         snapshot = dict(tarea)
     return jsonify(snapshot),200
+
+
 
 
 

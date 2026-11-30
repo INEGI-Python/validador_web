@@ -128,13 +128,13 @@ let selected=[];
 function setFiles(res) {
     $resultado.attr("hidden")
     res = Object(res)
-    $list.html("")
+    //$list.html("")
     res.ruta.forEach((file,i,a) => {
         rutas = file.split("/")
         let $item = $('<div>').addClass('file').attr("id",i.toString());
         let $name =  $("<div>").html($('<strong>').html(rutas[rutas.length-1])).addClass("nom parquet");
         let $eliminar = $("<div>").html($("<i>").addClass("fa-solid fa-trash fa-float")).addClass("del parquet")
-        $item.append($name).append($eliminar.on("click",e=>{console.log(e); $(e.currentTarget.parentNode).remove(); alert(i+"- Nooooooooooooooooooooooo")}))
+        $item.append($name).append($eliminar.on("click",e=>{console.log(e); $(e.currentTarget.parentNode).remove();}))
         $list.append($item);
     });
     $vali.removeAttr("disabled")
@@ -202,7 +202,7 @@ function connectToolForm(formId, statusId, endpoint, progressMessage, accion) {
         try {
             const res = await fetch(`/api/estado_trabajos/${encodeURIComponent(jobId)}`);
             const data = await res.json();
-            toolStatus.innerHTML += data.progreso+" .";
+            toolStatus.innerHTML = data.mensaje+" .";
 
             if (data.estado === "Completado") {
                 stopPolling();
