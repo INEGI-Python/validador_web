@@ -241,14 +241,14 @@ class Topo:
 from pathlib import Path
 class operacionesGeometricas:
     def __init__(self,**datos):
-        self.source=Path(datos["source"])
-        self.operacion = datos["operacion"]
+        self.source = Path(datos["source"])
+        self.metodo = datos["metodo"]
         self.layer = datos.get("layer","")
    
     def convertir2parquet(self):
         cluster = LocalCluster(n_workers=4,threads_per_worker=1,memory_limit="2.0GB")
         client = Client(cluster)
-        ddf=dgeo.read_file(self.source,layer=self.layer,chunksize=100_000).to_crs(crs="EPSG:6372")
+        ddf = dgeo.read_file(self.source,layer=self.layer,chunksize=100_000).to_crs(crs="EPSG:6372")
         dirOut = self.source.parent.joinpath(self.layer+".parquet")
         ddf.to_parquet(dirOut,write_index=False,compression="snappy")
         client.close()
