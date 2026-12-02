@@ -1,6 +1,3 @@
-import pyogrio
-import tkinter as tk
-from tkinter import ttk
 import geopandas as geo
 import dask_geopandas as dgeo
 from dask.distributed import Client, LocalCluster
@@ -15,6 +12,8 @@ class Topo:
         self.capa = capa
         self.reglas = reglas
         self.data_sort = self.cargarDatos()
+        self.crs = self.data_sort.crs.to_string() if self.data_sort.crs is not None else "EPSG:6372"
+        self.data_sort = self.data_sort.set_crs(crs=self.crs) if self.data_sort.crs is None else self.data_sort
         self.errores = {}
 
     def cargarDatos(self):
@@ -26,7 +25,7 @@ class Topo:
         ini=t()
         print(f"Si la capa {self.capa.upper()} se encuentra {k} la capa  {self.reglas[k].get('capas',None)[0]}, usando una tolerancia de {self.reglas[k].get('tolerancia', 0.0 )} con las siguientes excepciones {self.reglas[k].get('excepciones',"NINGUNA")}")
         ##{self.ruta}{self.reglas[k].get('capas')[0]}
-        pol_nal = dgeo.read_parquet("poligono_nacional_a.parquet",columns=['geoid','geometry']).to_crs(self.data_sort.crs)
+        pol_nal = dgeo.read_parquet("poligono_nacional_a.parquet",columns=['geoid','geometry']).set_crs(crs=self.crs)
         pol_nal_ordenado = pol_nal.spatial_shuffle(by="hilbert")
         dentro = dgeo.sjoin(self.data_sort,pol_nal_ordenado,  how="inner", predicate="within")
         idx_dentro = list(dentro.index)
@@ -244,15 +243,25 @@ class operacionesGeometricas:
     def __init__(self,**datos):
         self.source = Path(datos["source"])
         self.layer = datos.get("layer","")
-        self.crs = datos.get("crs","")
+        self.crs = datos.get("crs","EPSG:6372")
         self.metodo = datos["metodo"]
         getattr(self,self.metodo)()
    
     def convertir2parquet(self):
-        ddf = dgeo.read_file(self.source,layer=self.layer,npartitions=8)
-        ddf6372 = ddf.to_crs(crs="EPSG:6372") if ddf.crs.to_string()!="EPSG:6372" else ddf
-        self.dirOut = self.source.parent.joinpath(self.layer+".parquet")
-        dgeo.to_parquet(ddf6372,self.dirOut,overwrite=True,ignore_divisions=True,name_function=lambda x:f"{self.layer}_{x+1}.parquet")
+        try:
+            ddf = dgeo.read_file(self.source,layer=self.layer,npartitions=8).to_crs(crs=self.crs) if self.source.suffix==".gpkg" else dgeo.read_file(self.source,npartitions=8).to_crs(crs=self.crs)
+            #ddf6372 = ddf.to_crs(crs="EPSG:6372") if ddf.crs.to_string()!="EPSG:6372" else ddf
+            self.dirOut = self.source.parent.joinpath(self.layer+".parquet")
+            print(ddf.crs)
+            import shutil
+            if self.dirOut.is_dir():
+                shutil.rmtree(self.dirOut)
+            elif self.dirOut.exists():
+                self.dirOut.unlink()
+            ddf.compute().set_crs(self.crs).to_parquet(self.dirOut, index=False)
+            
+        except Exception as e:
+            print(f"Error al convertir a parquet: {e}")
 
     def reproyectar(self):
         tmp = geo.read_file(self.source,layer=self.layer,rows=1) if self.source.suffix==".gpkg" else geo.read_file(self.source,rows=1)
@@ -261,9 +270,15 @@ class operacionesGeometricas:
             self.dirOut = f"La capa {self.layer} ya se tienen una sistema de coordenadas {self.crs}"
         else:
             ddf = geo.read_file(self.source,layer=self.layer).to_crs(crs=self.crs) if self.source.suffix == ".gpkg" else geo.read_file(self.source).to_crs(crs=self.crs)
-            if self.source.suffix ==".gpkg":
-                self.dirOut = f"{self.source}  capa: {self.layer}_{self.crs.split(":")[1]}"  
-                ddf.to_file(self.source,layer=f"{self.layer}_{self.crs.split(":")[1]}",driver="GPKG",overwrite=True)
-            else:
-                self.dirOut = self.source.parent.joinpath(f"{self.layer}_{self.crs.split(":")[1]}{self.source.suffix}")
-                ddf.to_file(self.dirOut,driver="ESRI Shapefile")
+            try:
+                if self.source.suffix ==".gpkg":
+                    self.dirOut = f"{self.source}  capa: {self.layer}_{self.crs.split(":")[1]}"  
+                    ddf.to_file(self.source,layer=f"{self.layer}_{self.crs.split(":")[1]}",driver="GPKG",overwrite=True)
+                else:
+                    self.dirOut = self.source.parent.joinpath(f"{self.layer}_{self.crs.split(":")[1]}{self.source.suffix}")
+                    ddf.to_file(self.dirOut,driver="ESRI Shapefile")
+            except Exception as e:
+                print(f"Error al reproyectar: {e}")
+
+
+#  Geografia.5487

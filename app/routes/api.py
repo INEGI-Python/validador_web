@@ -41,20 +41,6 @@ def client_user():
         return jsonify(ok=False, message="No se pudo determinar el usuario de Windows del cliente."), 404
     return jsonify(ok=True, username=username)
 
-@api_bp.post("/validate")
-def validate():
-    data = json.loads(request.get_data())
-    layers = data.get("layers",[])
-    reglas = data.get("reglas",[])
-    if not layers:
-        return jsonify(ok=False, message="No se recibieron archivos."), 400
-    try:
-        result = prepare_and_validate(layers,reglas)
-        return jsonify(ok=True, **result)
-    except ValueError as exc:
-        return jsonify(ok=False, message=str(exc)), 400
-    except Exception as exc:
-        return jsonify(ok=False, message=f"Error durante la validación: {exc}"), 500
 
 
 @api_bp.get("/rules")
@@ -177,6 +163,35 @@ def seleccionar_archivo(multi):
 ejecutor = ThreadPoolExecutor(max_workers=1)
 tareas = {}
 tareas_bloqueada = Lock() 
+
+
+
+##@api_bp.post("/validate")
+def validate(tarea_id:str,data):
+    try:
+        layers = data.get("layers",[])
+        reglas = data.get("reglas",[])
+        tareas[tarea_id]["estado"]="Validando"
+        tareas[tarea_id]["mensaje"]="Validando capas geográficas"
+        result = prepare_and_validate(layers,reglas)
+        with tareas_bloqueada:
+            tareas[tarea_id]["estado"] ="Completado"
+            tareas[tarea_id]["progreso"] = 100
+            tareas[tarea_id]["mensaje"] = "Proceso Terminado con éxito"
+            tareas[tarea_id]["resultado"] = result
+    except ValueError as exc:
+        with tareas_bloqueada:
+            tareas[tarea_id]["estado"]= "Fallido"
+            tareas[tarea_id]["mensaje"]="Ocurrio un error "
+            tareas[tarea_id]["error"] = str(exc)
+    except Exception as exc:
+        with tareas_bloqueada:
+            tareas[tarea_id]["estado"]= "Fallido"
+            tareas[tarea_id]["mensaje"]="Ocurrio un error durante la validación"
+            tareas[tarea_id]["error"] = str(exc)
+        
+
+
 
 def reproject(tarea_id:str,datos):
     try:
