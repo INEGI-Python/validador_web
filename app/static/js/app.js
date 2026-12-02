@@ -138,7 +138,7 @@ function setFiles(res) {
         $list.append($item);
     });
     $vali.removeAttr("disabled")
-    $vali.on('click',e=>{ 
+    $vali.on('click',async e=>{ 
         $vali.html('<i class="fa-solid fa-spinner fa-spin-pulse fa-3x"></i>')
         $vali.attr("disabled")
         $status.removeClass("hidden")
@@ -146,23 +146,30 @@ function setFiles(res) {
         
         let rules = {}
         res.ruta.forEach(r=>{tmp=r.split("/");console.log(tmp);nom=tmp[tmp.length-1].split(".")[0]; console.log(nom);   rules[nom]=reglasTopo[nom];  console.log(rules); })
-        $.post("api/validate",JSON.stringify({layers:res.ruta,reglas:rules})).done(payload=>{
+        
+        
+        let ejecutor=new EjecutorTareas({iniciarUrl:"/api/comenzar_tarea",estadoUrl:"/api/estado_trabajos/{id}",intervalo:10000,timeout:60000*10})
+        let payload = await ejecutor.iniciarYEsperar({layers:res.ruta,reglas:rules,accion:"validate"})
+        console.log(payload)
+        
+        /*
+        .then(payload=>{
             $vali.removeAttr("disabled")
             $vali.html("Comenzar Validaciones Topológicas")
-        if (!payload.ok) {
-            $status.html(payload.message || 'No fue posible validar')    
+            if (!payload.ok) {
+                $status.html(payload.message || 'No fue posible validar')    
+                $status.addClass("bad")
+                throw new Error(payload.message || 'No fue posible validar.');
+            }
+            render(payload);
+        }).catch(error=>{
+            $status.removeClass("hidden")
+            $status.html(`<strong class="bad">No se completó la validación</strong><p>${error.message}</p>`)
             $status.addClass("bad")
-            throw new Error(payload.message || 'No fue posible validar.');
-        }
-        render(payload);
-    }).fail(error=>{ 
-        $status.removeClass("hidden")
-        $status.html(`<strong class="bad">No se completó la validación</strong><p>${error.responseJSON.message}</p>`)
-        $status.addClass("bad")
-            console.log(error)
-     }) })
-    
-    
+                console.log(error)
+         }) 
+        */
+        })    
 }
 
 

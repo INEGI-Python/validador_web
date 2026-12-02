@@ -53,7 +53,7 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict):
             "Falta integrar engine/topologias.py. "
             f"Detalle: {IMPORT_ERROR}"
         )
-    print(layer_rules)
+    print(layer_rules.keys())
     if not layer_rules:
         return {
             "layer": layer_name,

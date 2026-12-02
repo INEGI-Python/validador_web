@@ -18,4 +18,4 @@ def prepare_and_validate(files,reglas):
         #nom = Path(file).name
         #nom_rule = Path(file).stem
         results.append(validate_layer(workdir,file,reglas.get(file,[])))
-    return {"job_id": job_id, "layers": files, "results": results}
+    return  results
