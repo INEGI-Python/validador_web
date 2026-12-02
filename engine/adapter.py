@@ -1,11 +1,5 @@
-"""Puente entre Flask y el motor topológico existente.
-
-Coloca tus archivos reglas.py y topologias.py en este directorio (engine/) o ajusta
-los imports. El adaptador evita que la capa web conozca detalles de GeoPandas/Dask.
-"""
 from pathlib import Path
 import ast
-
 from app.services.rules_service import RULE_METHODS, load_rules
 
 try:
@@ -16,10 +10,8 @@ except ImportError as exc:
 else:
     IMPORT_ERROR = None
 
-
 def discover_parquet_layers(folder: Path):
     return sorted(p.stem for p in folder.glob("*.parquet"))
-
 
 def _run_rule(topo, rule_name, rule):
     method_name = rule.get("metodo")
@@ -29,7 +21,7 @@ def _run_rule(topo, rule_name, rule):
             return 
         getattr(topo, method_name)(rule_name)
         return
-
+    
     expression = ast.parse(rule["funcion"], mode="eval").body
     if (
         not isinstance(expression, ast.Call)
@@ -47,13 +39,13 @@ def _run_rule(topo, rule_name, rule):
     getattr(topo, expression.func.attr)(expression.args[0].value)
 
 
-def validate_layer(folder: Path, layer_name: str, layer_rules:dict):
+def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=None):
     if IMPORT_ERROR:
         raise RuntimeError(
             "Falta integrar engine/topologias.py. "
             f"Detalle: {IMPORT_ERROR}"
         )
-    print(layer_rules.keys())
+    print(list(layer_rules.keys()))
     if not layer_rules:
         return {
             "layer": layer_name,
@@ -88,7 +80,7 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict):
 
     # Tu motor concatena ruta + capa + '.parquet', por eso conservamos '/' final.
     route = str(folder.resolve()) + "/"
-    topo = Topo(route, layer_name, rules)
+    topo = Topo(route, layer_name, rules, tarea_id=tarea_id)
     execution_errors = []
     for rule_name, rule in topo.reglas.items():
         try:
@@ -110,8 +102,9 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict):
         })
 
     return {
+        "job_id": getattr(topo, "job_id", None),
         "layer": layer_name,
-        "status": "completed" if not execution_errors else "completed_with_errors",
+        "status": "Completado" if not execution_errors else "Completados con errores",
         "rule_count": len(topo.reglas),
         "error_count": total,
         "rules": rule_results,

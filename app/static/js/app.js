@@ -146,30 +146,16 @@ function setFiles(res) {
         
         let rules = {}
         res.ruta.forEach(r=>{tmp=r.split("/");console.log(tmp);nom=tmp[tmp.length-1].split(".")[0]; console.log(nom);   rules[nom]=reglasTopo[nom];  console.log(rules); })
-        
-        
-        let ejecutor=new EjecutorTareas({iniciarUrl:"/api/comenzar_tarea",estadoUrl:"/api/estado_trabajos/{id}",intervalo:10000,timeout:60000*10})
-        let payload = await ejecutor.iniciarYEsperar({layers:res.ruta,reglas:rules,accion:"validate"})
-        console.log(payload)
-        
-        /*
-        .then(payload=>{
+    
+            let ejecutor=new EjecutorTareas({iniciarUrl:"/api/comenzar_tarea",estadoUrl:"/api/estado_trabajos/{id}",intervalo:10000,timeout:60000*10})
+            let payload = await ejecutor.iniciarYEsperar({layers:res.ruta,reglas:rules,accion:"validate"},{$stat:$status,$but:$vali})    
             $vali.removeAttr("disabled")
             $vali.html("Comenzar Validaciones Topológicas")
-            if (!payload.ok) {
-                $status.html(payload.message || 'No fue posible validar')    
-                $status.addClass("bad")
-                throw new Error(payload.message || 'No fue posible validar.');
-            }
-            render(payload);
-        }).catch(error=>{
-            $status.removeClass("hidden")
-            $status.html(`<strong class="bad">No se completó la validación</strong><p>${error.message}</p>`)
-            $status.addClass("bad")
-                console.log(error)
-         }) 
-        */
-        })    
+            if (payload.status  == "Completados con errores")
+                alert(`La validacion ha terminado y aun encontro ${payload.error_count} inconsistencias topologicas.`) 
+            payload.map(render)
+            
+        })
 }
 
 
@@ -560,26 +546,18 @@ function setRulesStatus(message, isError = false) {
 }
 
 function render(payload) {
-    
+    console.log(payload)
     let $resultados = $("<div>").html("Validación Terminada").addClass("resultados");
-    let $totales = $("<div>").html(`Trabajo ${payload.job_id.slice(0, 8)} · ${payload.layers.length} capa(s)`).addClass("totales");
-    let tmp = payload.layers[0].split("/") 
-    let file = tmp[tmp.length-1]
-    let gpkg = payload.layers[0].replace(file,`errores_${file}.gpkg`)
+    let $totales = $("<div>").html(`Trabajo ${payload.job_id.slice(0, 8)}  ♥  ${payload.layer}  ♣  ${payload.rule_count} Reglas Topológicas`).addClass("totales");
+    let gpkg = `TOPOLOGIAS_${payload.layer}.gpkg`
     let $descargar = $("<div>").html( `Las Inconsistencias encontradas se ubican en el siguiente geopackage <br> ${gpkg}`).addClass("descargar");
     $status.html($resultados).append($totales).append($descargar);
     $status.addClass("ok")
-    const totalRules = payload.results.reduce(
-        (total, result) => total + result.rule_count,
-        0,
-    );
-    const totalErrors = payload.results.reduce(
-        (total, result) => total + result.error_count,
-        0,
-    );
+    const totalRules = payload.rule_count
+    const totalErrors = payload.error_count
     
     $resumen = $("<div>").addClass("summary");
-    $resumen.append($("<div>").addClass("metric").html(`<span>Capas</span><strong>${payload.results.length}</strong>`));
+    $resumen.append($("<div>").addClass("metric").html(`<span>Capa </span><strong>${payload.layer}</strong>`));
     $resumen.append($("<div>").addClass("metric").html(`<span>Reglas ejecutadas</span><strong>${totalRules}</strong>`));
     $resumen.append($("<div>").addClass("metric").html(`<span>Errores detectados</span><strong class="${totalErrors ? 'bad' : 'ok'}">${totalErrors}</strong>`));
     $results = $("<div>").addClass("results").append($resumen);
@@ -594,13 +572,9 @@ function render(payload) {
       pos += 1;
       if(pos==800) clearInterval(idInterval)
     }
-    payload.results.forEach((layer) => {
-        $layerHeader = $("<h2>").text(layer.layer);
-        const layerStatus = layer.status === 'deshabilitada'
-            ? 'Capa deshabilitada'
-            : layer.status === 'sin_reglas_activas'
-                ? 'Sin reglas activas'
-                : `${layer.rule_count} reglas · ${layer.error_count} errores`;
+    layer= payload
+    $layerHeader = $("<h2>").text(layer.layer);
+    const layerStatus = layer.status === 'deshabilitada' ? 'Capa deshabilitada': layer.status === 'sin_reglas_activas'  ? 'Sin reglas activas': `${layer.rule_count} reglas · ${layer.error_count} errores`;
         $layerInfo = $("<p>").text(layerStatus);
         $layerRules = $("<div>");
         layer.rules.forEach((rule) => {
@@ -617,7 +591,6 @@ function render(payload) {
             $layerRules.append($errorDiv);
         });
         $results.append($layerHeader, $layerInfo, $layerRules);
-    });
 
     $("#results").html($results).removeClass("hidden");
 }       

@@ -159,7 +159,7 @@ def seleccionar_archivo(multi):
         return jsonify({"ok":False,"message":"No se pudo seleccionar el archivo"})
     return jsonify({"ok":True,"ruta":ruta})
 
-
+globals
 ejecutor = ThreadPoolExecutor(max_workers=1)
 tareas = {}
 tareas_bloqueada = Lock() 
@@ -172,8 +172,8 @@ def validate(tarea_id:str,data):
         layers = data.get("layers",[])
         reglas = data.get("reglas",[])
         tareas[tarea_id]["estado"]="Validando"
-        tareas[tarea_id]["mensaje"]="Validando capas geográficas"
-        result = prepare_and_validate(layers,reglas)
+        tareas[tarea_id]["mensaje"]="Validando capa: {layer}"
+        result = prepare_and_validate(layers,reglas,tareas[tarea_id])
         with tareas_bloqueada:
             tareas[tarea_id]["estado"] ="Completado"
             tareas[tarea_id]["progreso"] = 100
@@ -269,7 +269,7 @@ def estado_trabajos(tarea_id:str):
         tareas[tarea_id]["contador"]+=1
         tarea=tareas.get(tarea_id)
         if not tarea:
-            return jsonify({"error":"Tarea no encontrada"}),404
+            return jsonify({"ok":False,"error":"Tarea no encontrada"}),404
         tarea["mensaje"] += "."
         snapshot = dict(tarea)
     return jsonify(snapshot),200

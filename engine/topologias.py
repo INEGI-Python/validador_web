@@ -3,14 +3,23 @@ import dask_geopandas as dgeo
 from dask.distributed import Client, LocalCluster
 from shapely.geometry import Point
 from time import time as t
+from app.routes.api import tareas,tareas_bloqueada
+
+def actualizar_tarea(tarea_id, mensaje=None, estado=None):
+    global tareas, tareas_bloqueada
+    with tareas_bloqueada:
+        tareas[tarea_id]["contador"] += 1
+        tareas[tarea_id]["mensaje"] = mensaje if mensaje is not None else tareas[tarea_id].get("mensaje", "")
+        tareas[tarea_id]["estado"] = estado if estado is not None else tareas[tarea_id].get("estado", "")
 
 
 
 class Topo:
-    def __init__(self,ruta,capa,reglas):
+    def __init__(self,ruta,capa,reglas,tarea_id=None):
         self.ruta = ruta
         self.capa = capa
         self.reglas = reglas
+        self.tarea_id = tarea_id
         self.data_sort = self.cargarDatos()
         self.crs = self.data_sort.crs.to_string() if self.data_sort.crs is not None else "EPSG:6372"
         self.data_sort = self.data_sort.set_crs(crs=self.crs) if self.data_sort.crs is None else self.data_sort
@@ -23,6 +32,7 @@ class Topo:
         print(f"Si la capa {self.capa.upper()} se {self.reglas[k].get('funcion').split('(')[0]} con las capas  {self.reglas[k].get('capas',None)}, usando una tolerancia de {self.reglas[k].get('tolerancia')} con las siguientes excepciones {self.reglas[k].get('excepciones')}")
     def fueraDe(self,k):
         ini=t()
+        actualizar_tarea(self.tarea_id, mensaje=f"Validando capa: {self.capa}")
         print(f"Si la capa {self.capa.upper()} se encuentra {k} la capa  {self.reglas[k].get('capas',None)[0]}, usando una tolerancia de {self.reglas[k].get('tolerancia', 0.0 )} con las siguientes excepciones {self.reglas[k].get('excepciones',"NINGUNA")}")
         ##{self.ruta}{self.reglas[k].get('capas')[0]}
         pol_nal = dgeo.read_parquet("poligono_nacional_a.parquet",columns=['geoid','geometry']).set_crs(crs=self.crs)
@@ -67,6 +77,7 @@ class Topo:
         dangles = [Point(x, y) for (x, y), n in conteo.items() if n == 1]
         resultado=geo.GeoDataFrame(geometry=dangles, crs=capaValidar.crs)
         resultado.to_file(f"{self.ruta}errores_{self.capa}.gpkg",layer=k,driver="GPKG")
+        actualizar_tarea(self.tarea_id, mensaje=f"Capa {self.capa} - {k}: {len(dangles)} nodos colgantes")  
         self.errores[k] = dict(cantidad=len(dangles),tiempo=f"{round(t()-ini,2)} segundos")
         return resultado
 
@@ -81,14 +92,12 @@ class Topo:
         else:
             buffer = self.data_sort.copy()  # Si no hay tolerancia, usamos la capa original para la intersección
         sjoin = dgeo.sjoin(d_dangles_ord, buffer, predicate="intersects")
-        print(sjoin.head(5))
         conteo={}
         for geom in sjoin.geometry:
             key = (round(geom.x, 8), round(geom.y, 8))
             conteo[key] = conteo.get(key, 0) + 1
         pseudo = [Point(x, y) for (x, y), n in conteo.items() if n == 2]
         resultado=geo.GeoDataFrame(geometry=pseudo, crs=self.data_sort.crs)
-        print(resultado)  
         resultado.to_file(f"{self.ruta}errores_{self.capa}.gpkg",layer=k,driver="GPKG")
         self.errores[k] = dict(cantidad=len(pseudo),tiempo=f"{round(t()-ini,2)} segundos") 
         return resultado
@@ -122,7 +131,7 @@ class Topo:
         return resultado
         
     def sobreponerse_mismo(self,k):
-        print(f"Si la capa {self.capa.upper()} tiene algun elemento que se sobrepone a si mismo - {k}")
+        print(f"Si la capa {self.capa.upper()} tiene algun elemento que se sobrepone a si mismo - {k}",end="\t")
         ini = t()
         resultado = self.data_sort.iloc[
             [i for i, geom in enumerate(self.data_sort.geometry)
@@ -133,7 +142,7 @@ class Topo:
         if not resultado.empty:
             resultado.to_file(f"{self.ruta}errores_{self.capa}.gpkg", layer=k, driver="GPKG")
         cantidad = len(resultado)
-        print(f"Se encontraron {cantidad} geometrías con autointersecciones.")
+        print(f" {cantidad} elementos autointersecados.")
         self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
         return resultado
         

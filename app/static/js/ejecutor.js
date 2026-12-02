@@ -40,6 +40,8 @@
 
         esperar(id, opciones = {}) {
             const intervalo = opciones.intervalo || this.intervalo;
+            const $stat = opciones.$stat || null;
+            const $but = opciones.$but || null;
 
             return new Promise((resolve, reject) => {
                 let temporizador = null;
@@ -69,14 +71,16 @@
                             throw new Error(await this._mensajeError(respuesta, "No se pudo consultar la tarea"));
                         }
 
-                        const estado = await respuesta.json();
-                        const nombre = String(estado.estado || estado.status || "").toLowerCase();
-                        this._emit("estado", { id, estado });
+                        const tarea = await respuesta.json();
 
-                        if (nombre === "completada" || nombre === "completado" || nombre === "completed" || nombre === "success") {
-                            finalizar(null, estado.resultado !== undefined ? estado.resultado : estado);
+                        const estado = tarea.estado.toLowerCase();
+                        $stat.html(`Validando ${estado}...`);
+                        this._emit("estado", { id, tarea });
+
+                        if (estado === "completada" || estado === "completado" || estado === "completed" || estado === "success") {
+                            finalizar(null, tarea.resultado !== undefined ? tarea.resultado : tarea);
                         } else if (nombre === "fallida" || nombre === "fallido" || nombre === "failed" || nombre === "error") {
-                            finalizar(new Error(estado.error || estado.mensaje || "La tarea terminó con error"));
+                            finalizar(new Error(tarea.error || tarea.mensaje || "La tarea terminó con error"));
                         }
                     } catch (error) {
                         if (opciones.reintentarErrores === true) {
