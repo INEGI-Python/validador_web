@@ -239,6 +239,19 @@ class Topo:
         self.errores[k] = dict(cantidad=len(errores), tiempo=f"{round(t()-ini,2)} segundos")
         return errores
 
+    def menor_tolerancia_cluster(self,k):
+        print(f"Si la capa {self.capa.upper()} tiene algun elemento que sea menor a la tolerancia {self.reglas[k].get('tolerancia')}")
+        ini=t()
+        resultado = self.data_sort[self.data_sort.geometry.length < self.reglas[k].get('tolerancia', 0.0)].copy()
+        if not resultado.empty:
+            resultado.to_file(f"{self.ruta}errores_{self.capa}.gpkg", layer=k, driver="GPKG")
+        print(f"Se encontraron {len(resultado)} geometrías de {self.capa.upper()} con longitud menor a la tolerancia.")
+        self.errores[k] = dict(cantidad=len(resultado), tiempo=f"{round(t()-ini,2)} segundos")
+
+
+    
+    
+
 from pathlib import Path
 class operacionesGeometricas:
     def __init__(self,**datos):
