@@ -2,13 +2,6 @@
 
 Interfaz web inicial para el motor de validacion topologica basado en GeoPandas y Dask-GeoPandas.
 
-## Integracion del motor
-
-1. Copia `reglas.py` y `topologias.py` dentro de `engine/`.
-2. En `topologias.py`, cambia `from reglas import topologicas` por `from .reglas import topologicas`.
-3. Recomendado: elimina la inicializacion de Tkinter del flujo web; Flask invoca directamente `Topo`.
-4. Crea un entorno virtual e instala `requirements.txt`.
-5. Ejecuta: `python run.py`.
 
 ## Contrato actual
 
@@ -36,4 +29,36 @@ El programa está diseñado para ejecutarse localmente en Windows. No se requier
 - El servidor Flask escucha únicamente en `127.0.0.1`.
 - Los archivos se seleccionan con los cuadros nativos de Windows.
 - Las reglas y resultados se almacenan junto al ejecutable, dentro de `instance/`.
-- Consulta [INSTALLACION_LOCAL_WINDOWS.md](INSTALLACION_LOCAL_WINDOWS.md) para empaquetar o instalar la aplicación.
+- El ejecutable incluye Python y las dependencias; los equipos de destino no necesitan instalar Python.
+
+### Crear el ejecutable
+
+La compilación debe hacerse en Windows, en el mismo tipo de arquitectura que tendrán los equipos de destino. Desde una consola en la carpeta del proyecto:
+
+1. Instala Python de 64 bits.
+2. Crea y activa un entorno virtual, e instala las dependencias:
+
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+   ```
+
+3. Genera el ejecutable:
+
+   ```powershell
+   .\build_exe.bat
+   ```
+
+   También se puede ejecutar directamente `python -m PyInstaller --noconfirm --clean ValidadorTopologico.spec`.
+
+El archivo resultante es `dist\ValidadorTopologico.exe`. Es un ejecutable de un solo archivo que incluye las plantillas, archivos estáticos, configuración inicial de reglas, datos geográficos y dependencias nativas. La primera apertura puede tardar un poco mientras se extraen los componentes incluidos.
+
+### Usar y distribuir
+
+1. Copia `dist\ValidadorTopologico.exe` a una carpeta local con permisos de escritura en cada equipo. No lo ejecutes desde una carpeta protegida como `C:\Program Files`.
+2. Haz doble clic en `ValidadorTopologico.exe`. Se abrirá la aplicación en el navegador disponible.
+3. La primera ejecución crea `instance\` junto al `.exe`; ahí se guardan las reglas modificadas, cargas y resultados. Conserva esta carpeta al actualizar el ejecutable si quieres mantener esos datos.
+
+El ejecutable debe generarse para Windows; PyInstaller no compila de forma cruzada entre sistemas operativos. La aplicación no requiere Internet para funcionar.

@@ -1,7 +1,7 @@
 from pathlib import Path
 import ast
 from app.services.rules_service import RULE_METHODS, load_rules
-
+import app.routes.api
 try:
     from .topologias import Topo
 except ImportError as exc:
@@ -84,21 +84,22 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
     execution_errors = []
     for rule_name, rule in topo.reglas.items():
         try:
+            app.routes.api.actualizar_tarea(tarea_id, f"{layer_name} - Validando regla: {rule_name}", "validando")
             _run_rule(topo, rule_name, rule)
         except Exception as exc:
             execution_errors.append({"rule": rule_name, "message": str(exc)})
-
+    app.routes.api.actualizar_tarea(tarea_id, f"{layer_name} - Validación completada", "completada")
     rule_results = []
     total = 0
     for name in topo.reglas.keys():
         detail = topo.errores.get(name, {})
-        count = int(detail.get("cantidad", 0) or 0)
+        count = int(detail.get("cantidad", -1) or 0)
         total += count
         rule_results.append({
             "name": name,
-            "count": count,
-            "time": detail.get("tiempo", ""),
-            "status": "error" if count else "ok",
+            "count": name if count ==-1 else count,
+            "time": detail.get("tiempo", f"Método topológico no permitido"),
+            "status": "error" if count==-1 else "ok",
         })
 
     return {

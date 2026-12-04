@@ -74,12 +74,13 @@
                         const tarea = await respuesta.json();
 
                         const estado = tarea.estado.toLowerCase();
-                        $stat.html(`Validando ${estado}...`);
+                        const mensaje = tarea.mensaje || tarea.message || "";
+                        $stat.html(`${mensaje}...`);
                         this._emit("estado", { id, tarea });
 
                         if (estado === "completada" || estado === "completado" || estado === "completed" || estado === "success") {
                             finalizar(null, tarea.resultado !== undefined ? tarea.resultado : tarea);
-                        } else if (nombre === "fallida" || nombre === "fallido" || nombre === "failed" || nombre === "error") {
+                        } else if (estado === "fallida" || estado === "fallido" || estado === "failed" || estado === "error") {
                             finalizar(new Error(tarea.error || tarea.mensaje || "La tarea terminó con error"));
                         }
                     } catch (error) {
