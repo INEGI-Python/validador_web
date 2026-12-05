@@ -159,12 +159,16 @@ def seleccionar_archivo(multi):
         return jsonify({"ok":False,"message":"No se pudo seleccionar el archivo"})
     return jsonify({"ok":True,"ruta":ruta})
 
-globals
+
 ejecutor = ThreadPoolExecutor(max_workers=1)
 tareas = {}
 tareas_bloqueada = Lock() 
 
-
+def actualizar_tarea(tarea_id, mensaje=None, estado=None):
+    with tareas_bloqueada:
+        tareas[tarea_id]["contador"] += 1
+        tareas[tarea_id]["mensaje"] = mensaje if mensaje is not None else tareas[tarea_id].get("mensaje", "")
+        tareas[tarea_id]["estado"] = estado if estado is not None else tareas[tarea_id].get("estado", "")
 
 ##@api_bp.post("/validate")
 def validate(tarea_id:str,data):

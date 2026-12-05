@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, send_file
+from flask import Blueprint, current_app, render_template, send_from_directory
 main_bp = Blueprint("main", __name__)
 
 @main_bp.get("/")
@@ -7,4 +7,4 @@ def index():
 
 @main_bp.get("/favicon.ico")
 def favicon():
-    return send_file("favicon.ico")
+    return send_from_directory(current_app.static_folder, "favicon.ico")

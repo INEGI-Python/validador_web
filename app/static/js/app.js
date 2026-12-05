@@ -147,12 +147,10 @@ function setFiles(res) {
         let rules = {}
         res.ruta.forEach(r=>{tmp=r.split("/");console.log(tmp);nom=tmp[tmp.length-1].split(".")[0]; console.log(nom);   rules[nom]=reglasTopo[nom];  console.log(rules); })
     
-            let ejecutor=new EjecutorTareas({iniciarUrl:"/api/comenzar_tarea",estadoUrl:"/api/estado_trabajos/{id}",intervalo:10000,timeout:60000*10})
+            let ejecutor=new EjecutorTareas({iniciarUrl:"/api/comenzar_tarea",estadoUrl:"/api/estado_trabajos/{id}",intervalo:3000,timeout:0})
             let payload = await ejecutor.iniciarYEsperar({layers:res.ruta,reglas:rules,accion:"validate"},{$stat:$status,$but:$vali})    
             $vali.removeAttr("disabled")
-            $vali.html("Comenzar Validaciones Topológicas")
-            if (payload.status  == "Completados con errores")
-                alert(`La validacion ha terminado y aun encontro ${payload.error_count} inconsistencias topologicas.`) 
+            $vali.html("Comenzar Validaciones Topológicas") 
             payload.map(render)
             
         })
@@ -549,7 +547,7 @@ function render(payload) {
     console.log(payload)
     let $resultados = $("<div>").html("Validación Terminada").addClass("resultados");
     let $totales = $("<div>").html(`Trabajo ${payload.job_id.slice(0, 8)}  ♥  ${payload.layer}  ♣  ${payload.rule_count} Reglas Topológicas`).addClass("totales");
-    let gpkg = `TOPOLOGIAS_${payload.layer}.gpkg`
+    let gpkg = `INCONSISTENCIAS_TOPOLOGICAS_${payload.layer}.gpkg`
     let $descargar = $("<div>").html( `Las Inconsistencias encontradas se ubican en el siguiente geopackage <br> ${gpkg}`).addClass("descargar");
     $status.html($resultados).append($totales).append($descargar);
     $status.addClass("ok")
@@ -563,14 +561,17 @@ function render(payload) {
     $results = $("<div>").addClass("results").append($resumen);
     let pos=1
     let idInterval 
-    idInterval = setInterval(moverse,10)
+    idInterval = setInterval(moverse,3)
     function moverse(){
          window.scrollTo({
         top: pos,
         behavior: 'smooth'
       })
       pos += 1;
-      if(pos==800) clearInterval(idInterval)
+      if(pos==800){ clearInterval(idInterval)
+        if (payload.status  == "Completados con errores")
+            alert(`Validación Terminada Satisfactoriamente. \n Inconsistencias encontradas: ${payload.error_count} \n Se generó el archivo ${gpkg}`)
+      }
     }
     layer= payload
     $layerHeader = $("<h2>").text(layer.layer);
