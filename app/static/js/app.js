@@ -137,6 +137,7 @@ function setFiles(res) {
         $item.append($name).append($eliminar.on("click",e=>{console.log(e); $(e.currentTarget.parentNode).remove();}))
         $list.append($item);
     });
+
     $vali.removeAttr("disabled")
     $vali.on('click',async e=>{ 
         $vali.html('<i class="fa-solid fa-spinner fa-spin-pulse fa-3x"></i>')
@@ -145,16 +146,17 @@ function setFiles(res) {
         $status.html('<strong>Validando…</strong><p>El motor está cargando las capas y ejecutando sus reglas topológicas.</p>')
         
         let rules = {}
-        res.ruta.forEach(r=>{tmp=r.split("/");console.log(tmp);nom=tmp[tmp.length-1].split(".")[0]; console.log(nom);   rules[nom]=reglasTopo[nom];  console.log(rules); })
-    
-            let ejecutor=new EjecutorTareas({iniciarUrl:"/api/comenzar_tarea",estadoUrl:"/api/estado_trabajos/{id}",intervalo:3000,timeout:0})
-            let payload = await ejecutor.iniciarYEsperar({layers:res.ruta,reglas:rules,accion:"validate"},{$stat:$status,$but:$vali})    
-            $vali.removeAttr("disabled")
-            $vali.html("Comenzar Validaciones Topológicas") 
-            payload.map(render)
-            
+        res.ruta.forEach(r=>{
+            tmp=r.split("/"); 
+            nom=tmp[tmp.length-1].split(".")[0];    
+            rules[nom]=reglasTopo[nom];
         })
-}
+    
+        let ejecutor=new EjecutorTareas({iniciarUrl:"/api/comenzar_tarea",estadoUrl:"/api/estado_trabajos/{id}",intervalo:3000,timeout:0})
+        let payload = await ejecutor.iniciarYEsperar({layers:res.ruta,reglas:rules,accion:"validate"},{$stat:$status,$but:$vali})    
+        $vali.removeAttr("disabled")
+        $vali.html("Comenzar Validaciones Topológicas") 
+        await payload.map(render)
 
 
 let $selParquet = $("#selectFilesButton")
@@ -546,7 +548,7 @@ function setRulesStatus(message, isError = false) {
 function render(payload) {
     console.log(payload)
     let $resultados = $("<div>").html("Validación Terminada").addClass("resultados");
-    let $totales = $("<div>").html(`Trabajo ${payload.job_id.slice(0, 8)}  ♥  ${payload.layer}  ♣  ${payload.rule_count} Reglas Topológicas`).addClass("totales");
+    let $totales = $("<div>").html(`Trabajo ${payload.job_id.slice(0, 8)} --  ${payload.layer}  --  ${payload.rule_count} Reglas Topológicas`).addClass("totales");
     let gpkg = `INCONSISTENCIAS_TOPOLOGICAS_${payload.layer}.gpkg`
     let $descargar = $("<div>").html( `Las Inconsistencias encontradas se ubican en el siguiente geopackage <br> ${gpkg}`).addClass("descargar");
     $status.html($resultados).append($totales).append($descargar);
@@ -561,17 +563,21 @@ function render(payload) {
     $results = $("<div>").addClass("results").append($resumen);
     let pos=1
     let idInterval 
-    idInterval = setInterval(moverse,3)
+    idInterval = setInterval(moverse,10)
     function moverse(){
          window.scrollTo({
         top: pos,
         behavior: 'smooth'
       })
       pos += 1;
-      if(pos==800){ clearInterval(idInterval)
-        if (payload.status  == "Completados con errores")
-            alert(`Validación Terminada Satisfactoriamente. \n Inconsistencias encontradas: ${payload.error_count} \n Se generó el archivo ${gpkg}`)
-      }
+      if(pos==800){ 
+        clearInterval(idInterval)
+        if (payload.status  == "Completados con errores"){
+            var duracion = 10
+            var msg = alertify.message("La validacion termino satisfactoriamente",10,()=>{clearInterval(interval)})
+            var interval = setInterval(function(){ alertify.message(`Inconsitencias encontradas`,10) },5000)
+            } 
+        }
     }
     layer= payload
     $layerHeader = $("<h2>").text(layer.layer);
@@ -594,5 +600,5 @@ function render(payload) {
         $results.append($layerHeader, $layerInfo, $layerRules);
 
     $("#results").html($results).removeClass("hidden");
-}       
-
+    }
+}

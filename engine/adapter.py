@@ -3,35 +3,46 @@ import ast
 from app.services.rules_service import RULE_METHODS, load_rules
 import app.routes.api
 from .topologias import Topo
-
+from multiprocessing import Pool,cpu_count
 
 def discover_parquet_layers(folder: Path):
     return sorted(p.stem for p in folder.glob("*.parquet"))
 
-def _run_rule(topo, rule_name, rule):
-    method_name = rule.get("metodo")
-    if method_name:
-        if method_name not in RULE_METHODS:
-            print(f"Método topológico no permitido: {method_name}")
-            return 
-        getattr(topo, method_name)(rule_name)
-        return
-    
-    expression = ast.parse(rule["funcion"], mode="eval").body
-    if (
-        not isinstance(expression, ast.Call)
-        or not isinstance(expression.func, ast.Attribute)
-        or not isinstance(expression.func.value, ast.Name)
-        or expression.func.value.id != "topo"
-        or expression.func.attr not in RULE_METHODS
-        or expression.keywords
-        or len(expression.args) != 1
-        or not isinstance(expression.args[0], ast.Constant)
-        or not isinstance(expression.args[0].value, str)
-    ):
-        print(f"La definición de la regla {rule_name} no es válida.")
-        return 
-    getattr(topo, expression.func.attr)(expression.args[0].value)
+def _run_rule(**args):
+    try:
+        rule_name = args.get("regla")[0]
+        rule = args.get("regla")[1]
+        topo = args.get("topo")
+        app.routes.api.actualizar_tarea(topo.tarea_id, f"{topo.capa} - Validando regla: {rule_name}", "validando")
+
+        method_name = rule.get("metodo")
+        if method_name:
+            if method_name not in RULE_METHODS:
+                print(f"Método topológico no permitido: {method_name}")
+                return dict(rule=rule_name,message=f"Metodo Topologico no permitido {method_name}")
+            getattr(topo, method_name)(rule_name)
+            return None 
+        
+        expression = ast.parse(rule["funcion"], mode="eval").body
+        if (
+            not isinstance(expression, ast.Call)
+            or not isinstance(expression.func, ast.Attribute)
+            or not isinstance(expression.func.value, ast.Name)
+            or expression.func.value.id != "topo"
+            or expression.func.attr not in RULE_METHODS
+            or expression.keywords
+            or len(expression.args) != 1
+            or not isinstance(expression.args[0], ast.Constant)
+            or not isinstance(expression.args[0].value, str)
+        ):
+            print(f"La definición de la regla {rule_name} no es válida.")
+            return dict(rule=rule_name,message=f"La definición de la regla {rule_name} no es válida.")
+        getattr(topo, expression.func.attr)(expression.args[0].value)
+        return None
+    except Exception as e:
+        return {"rule":rule_name, "message": str(e)}
+
+
 
 
 def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=None):
@@ -72,21 +83,26 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
     route = str(folder.resolve()) + "/"
     topo = Topo(route, layer_name, rules, tarea_id=tarea_id)
     execution_errors = []
-    for rule_name, rule in topo.reglas.items():
-        try:
-            app.routes.api.actualizar_tarea(tarea_id, f"{layer_name} - Validando regla: {rule_name}", "validando")
-            _run_rule(topo, rule_name, rule)
-        except Exception as exc:
-            execution_errors.append({"rule": rule_name, "message": str(exc)})
+    array_reglas = [dict(regla=(rule_name,rule),topo=topo) for rule_name, rule in topo.reglas.items()]
+    nucleos = int(cpu_count/2) 
+    print(nucleos)
+    with Pool(nucleos) as pool:
+        execution_errors = pool.map(_run_rule,array_reglas)
+    execution_errors = [e for e in execution_errors if  e is not None]
+    
     app.routes.api.actualizar_tarea(tarea_id, f"{layer_name} - Validación completada", "completada")
+    
+    
+    
     rule_results = []
     total = 0
     for name in topo.reglas.keys():
         detail = topo.errores.get(name, {})
+         
         count = int(detail.get("cantidad", 0) or 0)
         total += count
         status = detail.get("status","ok")
-        rule_results.append({
+        rule_results.append({ 
             "name": name,
             "count": count if status=="ok" else detail.get("descripcion","Método topológico no permitido"),
             "time": detail.get("tiempo",""),
@@ -105,4 +121,4 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
 
 
 
-####   $.post[e=Top0]
+#  $.post[e=Top0]

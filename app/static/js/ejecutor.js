@@ -54,7 +54,7 @@
                     this.timers.delete(id);
                 };
 
-                const finalizar = (error, resultado) => {
+                const finalizar = (error, resultado=0) => {
                     if (detenido) return;
                     detenido = true;
                     limpiar();
@@ -81,7 +81,7 @@
                         if (estado === "completada" || estado === "completado" || estado === "completed" || estado === "success") {
                             finalizar(null, tarea.resultado !== undefined ? tarea.resultado : tarea);
                         } else if (estado === "fallida" || estado === "fallido" || estado === "failed" || estado === "error") {
-                            finalizar(new Error(tarea.error || tarea.mensaje || "La tarea terminó con error"));
+                            finalizar("La tarea terminó con error")
                         }
                     } catch (error) {
                         if (opciones.reintentarErrores === true) {
