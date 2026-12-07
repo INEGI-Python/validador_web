@@ -9,6 +9,14 @@ import sys
 
 RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 NATIONAL_POLYGON = RESOURCE_ROOT / "engine" / "poligono_nacional_a.parquet"
+def fecha():
+    import datetime as dt   
+    mes = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]
+    t = dt.datetime.today()
+    d = str(t)[5:-5]
+    return f"|{d[3:5]} de {mes[int(d[0:2])-1] } {d[6:]}|"
+
+
 
 class Topo:
     def __init__(self,ruta,capa,reglas,tarea_id=None):
@@ -17,31 +25,52 @@ class Topo:
         self.reglas = reglas
         self.tarea_id = tarea_id
         self.data_sort = self.cargarDatos()
-        self.crs = self.data_sort.crs.to_string() if self.data_sort.crs is not None else "EPSG:6372"
-        self.data_sort = self.data_sort.set_crs(crs=self.crs) if self.data_sort.crs is None else self.data_sort
+       
+        #self.data_sort = self.data_sort.set_crs(crs=self.crs) if self.data_sort.crs is None else self.data_sort
         self.errores = {}
-
+        self.client = Client(processes=True,n_workers=4,threads_per_worker=1,memory_limit="2GB")
+    def log(self,txt):
+        a = open("depurar.log","a+")
+        a.write(f"{fecha()} - {self.tarea_id} - {txt}\n")
+        a.close()
     def cargarDatos(self):
-        capa = dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet")
-        return capa.spatial_shuffle(by="hilbert").compute()
+        laCapa = dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet").reset_index(drop=True)
+        self.log(f"Se cargaron {len(laCapa)} elementos de la capa {self.capa}")
+        return laCapa.calculate_spatial_partitions()
+    def getCapa(self,compute=False):
+        return self.data_sort.copy().compute() if compute else self.data_sort.copy()
+        #return capa.spatial_shuffle(by="hilbert",)
     def noSeparado(self,k):
-        print(f"Si la capa {self.capa.upper()} se {self.reglas[k].get('funcion').split('(')[0]} con las capas  {self.reglas[k].get('capas',None)}, usando una tolerancia de {self.reglas[k].get('tolerancia')} con las siguientes excepciones {self.reglas[k].get('excepciones')}")
+        self.log(f"Si la capa {self.capa.upper()} se {self.reglas[k].get('funcion').split('(')[0]} con las capas  {self.reglas[k].get('capas',None)}, usando una tolerancia de {self.reglas[k].get('tolerancia')} con las siguientes excepciones {self.reglas[k].get('excepciones')}")
     def fueraDe(self,k):
         ini=t()
-        print(f"Si la capa {self.capa.upper()} se encuentra {k} la capa  {self.reglas[k].get('capas',None)[0]}, usando una tolerancia de {self.reglas[k].get('tolerancia', 0.0 )} con las siguientes excepciones {self.reglas[k].get('excepciones',"NINGUNA")}")
-        ##{self.ruta}{self.reglas[k].get('capas')[0]}
-        pol_nal = dgeo.read_parquet(NATIONAL_POLYGON,columns=['geoid','geometry']).to_crs(crs=self.crs)
-        pol_nal_ordenado = pol_nal.spatial_shuffle(by="hilbert")
-        dentro = dgeo.sjoin(self.data_sort,pol_nal_ordenado,  how="inner", predicate="within")
-        idx_dentro = list(dentro.index)
-        fuera=[i for i in list(self.data_sort.index) if i not in idx_dentro]
-        self.data_sort.loc[fuera].to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg",layer=k,driver="GPKG")
-        self.errores[k] = dict(cantidad=len(fuera),tiempo=f"{round(t()-ini,2)} segundos")
+        self.log(f"Si la capa {self.capa.upper()} se encuentra {k} la capa  {self.reglas[k].get('capas',None)[0]}, usando una tolerancia de {self.reglas[k].get('tolerancia', 0.0 )} con las siguientes excepciones {self.reglas[k].get('excepciones',"NINGUNA")}")
+        try:
+            laCapa = self.getCapa()
+            pol_nal = geo.read_parquet(NATIONAL_POLYGON,columns=['geoid','geometry'])
+            if laCapa.crs != pol_nal.crs:
+                pol_nal = pol_nal.to_crs(laCapa.crs)
+            dentro = dgeo.sjoin(laCapa,pol_nal,  how="inner", predicate="within")
+            idx_dentro = dentro.index.unique()
+            afuera = laCapa[~laCapa.index.isin(idx_dentro)]
+            afuera.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+            cant=len(afuera)
+            #fuera=[i for i in list(self.data_sort.index) if i not in idx_dentro]
+            #self.data_sort.loc[fuera].to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg",layer=k,driver="GPKG")
+            self.errores[k] = dict(cantidad=cant,tiempo=f"{round(t()-ini,2)} segundos")
+            del laCapa, pol_nal, dentro, afuera
+        except Exception as e:
+            self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrio un error al ejecutar esta regla {k}")
+            self.log(e)
+            print(e)
+        finally:
+            self.client.close()
 
     def nodos_colgantes(self,k):
         ini=t()
-        capaValidar = self.data_sort.copy()
+        capaValidar = self.getCapa(True)
         tol = self.reglas.get(k, {}).get('tolerancia', 0.0)
+        self.log(f"Obteniendo Dangles de la capa {self.capa.upper()} usando una tolerancia de {tol}")
 
         # Recorremos cada geometría de la capa y tomamos los extremos de cada tramo
         puntos = []
@@ -71,20 +100,22 @@ class Topo:
 
         dangles = [Point(x, y) for (x, y), n in conteo.items() if n == 1]
         resultado=geo.GeoDataFrame(geometry=dangles, crs=capaValidar.crs)
-        resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg",layer=k,driver="GPKG")
+        resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+        #resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg",layer=k,driver="GPKG")
         self.errores[k] = dict(cantidad=len(dangles),tiempo=f"{round(t()-ini,2)} segundos")
         return resultado
 
     def pseudonodos(self,k):
         ini=t()
+        capa = self.getCapa()
         dangles=self.nodos_colgantes("dangles")
         d_dangles = dgeo.from_geopandas(dangles)
         d_dangles_ord = d_dangles.spatial_shuffle(by="hilbert")
         if self.reglas[k].get("tolerancia", 0) > 0:
-            buffer = self.data_sort.buffer(self.reglas[k].get("tolerancia", 0))
-            buffer = geo.GeoDataFrame(geometry=buffer, crs=self.data_sort.crs)
+            buffer = capa.buffer(self.reglas[k].get("tolerancia", 0))
+            buffer = geo.GeoDataFrame(geometry=buffer, crs=capa.crs)
         else:
-            buffer = self.data_sort.copy()  # Si no hay tolerancia, usamos la capa original para la intersección
+            buffer =  capa  # Si no hay tolerancia, usamos la capa original para la intersección
         sjoin = dgeo.sjoin(d_dangles_ord, buffer, predicate="intersects")
         conteo={}
         for geom in sjoin.geometry:
@@ -92,14 +123,16 @@ class Topo:
             conteo[key] = conteo.get(key, 0) + 1
         pseudo = [Point(x, y) for (x, y), n in conteo.items() if n == 2]
         resultado=geo.GeoDataFrame(geometry=pseudo, crs=self.data_sort.crs)
-        resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg",layer=k,driver="GPKG")
+        resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+        #resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg",layer=k,driver="GPKG")
         self.errores[k] = dict(cantidad=len(pseudo),tiempo=f"{round(t()-ini,2)} segundos") 
+        del capa,d_dangles,d_dangles_ord,buffer,pseudo
         return resultado
 
     def sobreponerse(self,k):
-        print(f"Si la capa {self.capa.upper()} tiene uno o mas o mas elementos de la misma capa sobrepuestos entre ellos -  {k} ")
+        self.log(f"Si la capa {self.capa.upper()} tiene uno o mas o mas elementos de la misma capa sobrepuestos entre ellos -  {k} ")
         ini = t()
-        datos = self.data_sort
+        datos = self.getCapa()
         if datos.empty:
             resultado = datos.copy()
         else:
@@ -118,11 +151,11 @@ class Topo:
             resultado = datos.iloc[sorted(posiciones)].copy() if posiciones else datos.iloc[0:0].copy()
 
         if not resultado.empty:
-            resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
+            resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+            #resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
         cantidad = len(resultado)
-        print(f"Se encontraron {cantidad} geometrías de {self.capa.upper()} sobrepuestas entre sí.")
+        self.log(f"Se encontraron {cantidad} geometrías de {self.capa.upper()} sobrepuestas entre sí.")
         self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
-        return resultado
         
     def sobreponerse_mismo(self,k):
         print(f"Si la capa {self.capa.upper()} tiene algun elemento que se sobrepone a si mismo - {k}",end="\t")
@@ -143,17 +176,18 @@ class Topo:
     def intersecar_mismo(self,k):
         print(f"Si la capa {self.capa.upper()} tiene algun elemento que se intersecta a si mismo - {k}")
         ini = t()
+        capa=self.getCapa()
         posiciones = [
-            i for i, geom in enumerate(self.data_sort.geometry)
+            i for i, geom in enumerate(capa.geometry)
             if geom is not None and not geom.is_empty
             and geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString')
             and not geom.is_simple
         ]
-        resultado = self.data_sort.iloc[posiciones].copy()
+        resultado = capa.iloc[posiciones]
         if not resultado.empty:
             resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
         cantidad = len(resultado)
-        print(f"Se encontraron {cantidad} geometrías lineales que se intersectan a sí mismas.")
+        self.log(f"Se encontraron {cantidad} geometrías lineales que se intersectan a sí mismas.")
         self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
         return resultado
 

@@ -2,13 +2,8 @@ from pathlib import Path
 import ast
 from app.services.rules_service import RULE_METHODS, load_rules
 import app.routes.api
-try:
-    from .topologias import Topo
-except ImportError as exc:
-    Topo = None
-    IMPORT_ERROR = exc
-else:
-    IMPORT_ERROR = None
+from .topologias import Topo
+
 
 def discover_parquet_layers(folder: Path):
     return sorted(p.stem for p in folder.glob("*.parquet"))
@@ -40,11 +35,6 @@ def _run_rule(topo, rule_name, rule):
 
 
 def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=None):
-    if IMPORT_ERROR:
-        raise RuntimeError(
-            "Falta integrar engine/topologias.py. "
-            f"Detalle: {IMPORT_ERROR}"
-        )
     print(list(layer_rules.keys()))
     if not layer_rules:
         return {
@@ -93,19 +83,20 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
     total = 0
     for name in topo.reglas.keys():
         detail = topo.errores.get(name, {})
-        count = int(detail.get("cantidad", -1) or 0)
+        count = int(detail.get("cantidad", 0) or 0)
         total += count
+        status = detail.get("status","ok")
         rule_results.append({
             "name": name,
-            "count": name if count ==-1 else count,
-            "time": detail.get("tiempo", f"Método topológico no permitido"),
-            "status": "error" if count==-1 else "ok",
+            "count": count if status=="ok" else detail.get("descripcion","Método topológico no permitido"),
+            "time": detail.get("tiempo",""),
+            "status": detail.get("status","")
         })
 
     return {
         "job_id": getattr(topo, "job_id", None),
         "layer": layer_name,
-        "status": "Completado" if not execution_errors else "Completados con errores",
+        "status": "Completado" if total==0 else "Completados con errores",
         "rule_count": len(topo.reglas),
         "error_count": total,
         "rules": rule_results,

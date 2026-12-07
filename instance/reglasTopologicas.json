@@ -52,7 +52,9 @@
       "codigo_regla": "RL1L",
       "descripcion": "No debe sobreponerse con",
       "capas": [
-        "rio_l","canal_l","arroyo_l"
+        "rio_l",
+        "canal_l",
+        "arroyo_l"
       ],
       "enabled": true
     },
@@ -1338,38 +1340,44 @@
       "descripcion": "No debe tener pseudo nodos",
       "excepciones": [
         "No aplica cuando el pseudo nodo tenga dos valores diferentes del atributo administración, Nivel, Ancho, Velocidad, Jurisdicción, Administración, Nombre, Calificador de posición o cuando tenga un punto del objeto Unión."
-      ]
+      ],
+      "enabled": true
     },
     "Sobreponerse": {
       "funcion": "topo.sobreponerse('Sobreponerse')",
       "metodo": "sobreponerse",
       "codigo_regla": "RL03",
-      "descripcion": "No debe sobreponerse"
+      "descripcion": "No debe sobreponerse",
+      "enabled": true
     },
     "Sobreponerse_Mismo": {
       "funcion": "topo.sobreponerse_mismo('Sobreponerse_Mismo')",
       "metodo": "sobreponerse_mismo",
       "codigo_regla": "RL06",
-      "descripcion": "No debe sobreponerse consigo mismo"
+      "descripcion": "No debe sobreponerse consigo mismo",
+      "enabled": true
     },
     "Intersecar_Mismo": {
       "funcion": "topo.intersecar_mismo('Intersecar_Mismo')",
       "metodo": "intersecar_mismo",
       "codigo_regla": "RL07",
-      "descripcion": "No debe cruzarse consigo mismo"
+      "descripcion": "No debe cruzarse consigo mismo",
+      "enabled": true
     },
     "Multiparte": {
       "funcion": "topo.multiparte('Multiparte')",
       "metodo": "multiparte",
       "codigo_regla": "RL08",
-      "descripcion": "Debe ser una sola parte"
+      "descripcion": "Debe ser una sola parte",
+      "enabled": true
     },
     "Menor_Tolerancia_Cluster": {
       "funcion": "topo.menor_tolerancia_cluster('Menor_Tolerancia_Cluster')",
       "metodo": "menor_tolerancia_cluster",
       "codigo_regla": "RL0A",
       "descripcion": "Debe ser mayor que la tolerancia del clúster",
-      "tolerancia": 0.001
+      "tolerancia": 0.001,
+      "enabled": true
     },
     "Sobreponerse_Con": {
       "funcion": "topo.sobreponerse_con('Sobreponerse_Con')",
@@ -1382,7 +1390,8 @@
         "carretera_l",
         "tunel_l",
         "vialidad_l"
-      ]
+      ],
+      "enabled": true
     },
     "Fuera_De": {
       "funcion": "topo.fueraDe('Fuera_De')",
@@ -1391,7 +1400,8 @@
       "descripcion": "Debe estar dentro de",
       "capas": [
         "poligono_nacional_a"
-      ]
+      ],
+      "enabled": true
     },
     "Intersecar_Con": {
       "funcion": "topo.intersecar_con('Intersecar_Con')",
@@ -1403,7 +1413,8 @@
       ],
       "excepciones": [
         "No aplica cuando el objeto Camino este sobre Maniobra prohibida."
-      ]
+      ],
+      "enabled": false
     },
     "Intersecar_Tocar_Interior_De": {
       "funcion": "topo.intersecar_tocar_interior_de('Intersecar_Tocar_Interior_De')",
@@ -1418,7 +1429,8 @@
         "transbordador_l",
         "presa_l",
         "muro_de_contencion_l"
-      ]
+      ],
+      "enabled": true
     }
   },
   "sitio_de_disposicion_final_de_residuos_p": {
