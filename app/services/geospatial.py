@@ -12,7 +12,7 @@ from werkzeug.utils import secure_filename
 
 SOURCE_FORMATS = {".geojson", ".json", ".gpkg", ".parquet", ".shp"}
 SHAPEFILE_COMPONENTS = {".shp", ".shx", ".dbf", ".prj", ".cpg"}
-GEOPACKAGE_BATCH_SIZE = 10_000
+GEOPACKAGE_BATCH_SIZE = 10_000_000
 
 
 def list_geopackage_layers(source_path: Path) -> list[str]:

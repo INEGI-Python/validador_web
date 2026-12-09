@@ -6,18 +6,11 @@ from time import time as t
 from pathlib import Path
 import sys
 import re
-from deep_translator import GoogleTranslator
-from translate import Translator
+
 
 RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 NATIONAL_POLYGON = RESOURCE_ROOT / "engine" / "poligono_nacional_a.parquet"
 
-
-
-
-def traducir(texto):
-    return Translator(to_lang="en",from_lang="es").translate(texto)
-    #return GoogleTranslator(source="en",target="es").translate(texto)
 
        
 
@@ -51,7 +44,7 @@ class Topo:
         self.log(f"Se cargo la capa {self.capa}")
         return laCapa
     def getCapa(self,compute=False):
-        return self.capaVali.compute() if compute else self.capaVali
+        return self.capaVali.compute() if compute else self.capaVali.copy()
         #return capa.spatial_shuffle(by="hilbert",)
     def noSeparado(self,k):
         self.log(f"Si la capa {self.capa.upper()} se {self.reglas[k].get('funcion').split('(')[0]} con las capas  {self.reglas[k].get('capas',None)}, usando una tolerancia de {self.reglas[k].get('tolerancia')} con las siguientes excepciones {self.reglas[k].get('excepciones')}")
@@ -59,12 +52,13 @@ class Topo:
         ini=t()
         try:
             laCapa = self.getCapa()
-            pol_nal = geo.read_parquet(NATIONAL_POLYGON,columns=['geoid','geometry'])
+            pol_nal = dgeo.read_parquet(NATIONAL_POLYGON,columns=['geoid','geometry']).compute()
             if laCapa.crs != pol_nal.crs:
                 pol_nal = pol_nal.to_crs(laCapa.crs)
-            laCapa = laCapa.calculate_spatial_partitions()
+            #laCapa = laCapa.calculate_spatial_partitions()
             dentro = dgeo.sjoin(laCapa,pol_nal,  how="inner", predicate="within")
-            idx_dentro = dentro.index.unique()
+            idx_dentro = dentro.index
+            laCapa = laCapa.compute()
             afuera = laCapa[~laCapa.index.isin(idx_dentro)]
             afuera.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
             self.errores[k] = dict(cantidad=len(afuera),tiempo=f"{round(t()-ini,2)} segundos")
@@ -75,6 +69,7 @@ class Topo:
             self.log(e)
             print(e)
         finally:
+            print("Finalizo Fuera de")
             self.client.close()
 
     def nodos_colgantes(self,k):

@@ -3045,7 +3045,8 @@
       "funcion": "topo.sobreponerse_mismo('Sobreponerse_Mismo')",
       "metodo": "sobreponerse_mismo",
       "codigo_regla": "RL06",
-      "descripcion": "No debe sobreponerse consigo mismo"
+      "descripcion": "No debe sobreponerse consigo mismo",
+      "enabled": false
     },
     "Intersecar_Mismo": {
       "funcion": "topo.intersecar_mismo('Intersecar_Mismo')",
@@ -3064,7 +3065,8 @@
       "metodo": "menor_tolerancia_cluster",
       "codigo_regla": "RL0A",
       "descripcion": "Debe ser mayor que la tolerancia del clúster",
-      "tolerancia": 0.001
+      "tolerancia": 0.001,
+      "enabled": false
     },
     "Sobreponerse_Con": {
       "funcion": "topo.sobreponerse_con('Sobreponerse_Con')",

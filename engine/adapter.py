@@ -9,21 +9,22 @@ def discover_parquet_layers(folder: Path):
     return sorted(p.stem for p in folder.glob("*.parquet"))
 
 def _run_rule(**args):
+    
+    _capa = args.get("_capa")
+    _rule_name = args.get("_regla_name")
+    _reglas = args.get("_reglas",{})
+    topo =args.get("topo",{})
+    app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando")
     try:
-        rule_name = args.get("regla")[0]
-        rule = args.get("regla")[1]
-        topo = args.get("topo")
-        app.routes.api.actualizar_tarea(topo.tarea_id, f"{topo.capa} - Validando regla: {rule_name}", "validando")
-
-        method_name = rule.get("metodo")
+        method_name = _reglas.get("metodo")
         if method_name:
             if method_name not in RULE_METHODS:
                 print(f"Método topológico no permitido: {method_name}")
-                return dict(rule=rule_name,message=f"Metodo Topologico no permitido {method_name}")
-            getattr(topo, method_name)(rule_name)
+                return dict(rule=_rule_name,message=f"Metodo Topologico no permitido {method_name}")
+            getattr(topo, method_name)(_rule_name)
             return None 
         
-        expression = ast.parse(rule["funcion"], mode="eval").body
+        expression = ast.parse(_reglas["funcion"], mode="eval").body
         if (
             not isinstance(expression, ast.Call)
             or not isinstance(expression.func, ast.Attribute)
@@ -35,12 +36,12 @@ def _run_rule(**args):
             or not isinstance(expression.args[0], ast.Constant)
             or not isinstance(expression.args[0].value, str)
         ):
-            print(f"La definición de la regla {rule_name} no es válida.")
-            return dict(rule=rule_name,message=f"La definición de la regla {rule_name} no es válida.")
+            print(f"La definición de la regla {_rule_name} no es válida.")
+            return dict(rule=_rule_name,message=f"La definición de la regla {_rule_name} no es válida.")
         getattr(topo, expression.func.attr)(expression.args[0].value)
         return None
     except Exception as e:
-        return {"rule":rule_name, "message": str(e)}
+        return {"rule":_rule_name, "message": str(e)}
 
 
 
@@ -68,7 +69,7 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
     rules = {
         name: {key: value for key, value in rule.items() if key != "enabled"}
         for name, rule in layer_rules.items()
-        if name != "_enabled" and rule.get("enabled", True) is not False
+        if name != "enabled" and rule.get("enabled", True) is not False
     }
     if not rules:
         return {
@@ -83,12 +84,14 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
     route = str(folder.resolve()) + "/"
     topo = Topo(route, layer_name, rules, tarea_id=tarea_id)
     execution_errors = []
-    array_reglas = [dict(regla=(rule_name,rule),topo=topo) for rule_name, rule in topo.reglas.items()]
-    nucleos = int(cpu_count/2) 
-    print(nucleos)
-    with Pool(nucleos) as pool:
-        execution_errors = pool.map(_run_rule,array_reglas)
-    execution_errors = [e for e in execution_errors if  e is not None]
+    print("TOPO_REGLAS",topo.reglas)
+    array_reglas = [dict(_capa=capa,_reglas=reglas,topo=topo) for capa,reglas in topo.reglas.items() if capa==layer_name]
+    #nucleos = int(cpu_count()/2) 
+    #print(nucleos)
+    #with Pool(nucleos) as pool:
+        #execution_errors = pool.map(_run_rule,array_reglas)
+    print(array_reglas)
+    execution_errors =[e for e in [_run_rule(topo=topo,_capa=layer_name,_regla_name=r,_reglas=v) for r,v in  topo.reglas.items()] if e is not None]
     
     app.routes.api.actualizar_tarea(tarea_id, f"{layer_name} - Validación completada", "completada")
     
