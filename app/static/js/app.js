@@ -569,8 +569,12 @@ function render(payload) {
       })
       pos += 1;
       if(pos==800){ clearInterval(idInterval)
-        if (payload.status  == "Completados con errores")
-            alert(`Validación Terminada Satisfactoriamente. \n Inconsistencias encontradas: ${payload.error_count} \n Se generó el archivo ${gpkg}`)
+        if (payload.status  == "Completados con errores"){
+            //alert(`Validación Terminada Satisfactoriamente. \n Inconsistencias encontradas: ${payload.error_count} \n Se generó el archivo ${gpkg}`)
+            var alerta = alertify.success('Validacion Terminada Satisfactoriamente',10,()=>{ alertify.warning(`Se encontraron ${payload.error_count} incopnsitencias`,10)})
+            console.log(alerta)
+            
+        }
       }
     }
     layer= payload

@@ -1414,7 +1414,7 @@
       "excepciones": [
         "No aplica cuando el objeto Camino este sobre Maniobra prohibida."
       ],
-      "enabled": false
+      "enabled": true
     },
     "Intersecar_Tocar_Interior_De": {
       "funcion": "topo.intersecar_tocar_interior_de('Intersecar_Tocar_Interior_De')",

@@ -20,8 +20,10 @@ RULE_METHODS = {
     "multiparte": "Multiparte",
     "sobreponerse_con": "Sobreponerse_Con",
     "extremos_no_conectan": "Extremos_No_Conectan",
+    "intersecar_con":"Intersecar_Con",
+    "Menor_Tolerancia_Cluster":"menor_tolerancia_cluster"
 }
-METHODS_REQUIRING_LAYERS = {"fueraDe", "sobreponerse_con", "extremos_no_conectan"}
+METHODS_REQUIRING_LAYERS = {"fueraDe", "sobreponerse_con", "extremos_no_conectan","intersecar_con"}
 NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")
 
 

@@ -1,3 +1,4 @@
+import pandas as pan
 import geopandas as geo
 import dask_geopandas as dgeo
 from dask.distributed import Client, LocalCluster
@@ -31,18 +32,18 @@ class Topo:
         self.capa = capa
         self.reglas = reglas
         self.tarea_id = tarea_id
-        self.capaVali = self.cargarDatos()
+        self.capaVali = None 
         self.errores = {}
-        self.client = Client(processes=True,n_workers=4,threads_per_worker=1,memory_limit="2GB")
+        self.cargarDatos()
+
         
     def log(self,txt):
         a = open("depurar.log","a+")
         a.write(f"{fecha()} - {self.tarea_id} - {txt}\n")
         a.close()
     def cargarDatos(self):
-        laCapa = dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",npartitions=4).reset_index(drop=True)
+        self.capaVali = dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",npartitions=4)
         self.log(f"Se cargo la capa {self.capa}")
-        return laCapa
     def getCapa(self,compute=False):
         return self.capaVali.compute() if compute else self.capaVali.copy()
         #return capa.spatial_shuffle(by="hilbert",)
@@ -51,26 +52,26 @@ class Topo:
     def fueraDe(self,k):
         ini=t()
         try:
-            laCapa = self.getCapa()
-            pol_nal = dgeo.read_parquet(NATIONAL_POLYGON,columns=['geoid','geometry']).compute()
-            if laCapa.crs != pol_nal.crs:
-                pol_nal = pol_nal.to_crs(laCapa.crs)
-            #laCapa = laCapa.calculate_spatial_partitions()
-            dentro = dgeo.sjoin(laCapa,pol_nal,  how="inner", predicate="within")
-            idx_dentro = dentro.index
-            laCapa = laCapa.compute()
-            afuera = laCapa[~laCapa.index.isin(idx_dentro)]
+            capas = self.reglas[k].get["capas"]
+            array_dentro=[]
+            for  c in capas:
+                ddf = dgeo.read_parquet(NATIONAL_POLYGON if c=="poligono_nacional_a" else f"{self.ruta}{c}.parquet",columns=['geometry'],npartitions=4)
+                if self.capaVali.crs != ddf.crs:
+                    ddf = ddf.to_crs(self.capaVali.crs)
+                array_dentro.extend(list(dgeo.sjoin(self.capaVali,ddf,  how="inner", predicate="within").index))
+
+            capaVali = self.capaVali.compute()
+            afuera = capaVali[~capaVali.index.isin(array_dentro)]
             afuera.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
             self.errores[k] = dict(cantidad=len(afuera),tiempo=f"{round(t()-ini,2)} segundos")
             self.log(f"Regla Topologica 'Fuera de' se valido satisfactoriamente")
-            del laCapa, pol_nal, dentro, afuera
+            del capaVali, pol_nal, dentro, afuera
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
             print(e)
         finally:
             print("Finalizo Fuera de")
-            self.client.close()
 
     def nodos_colgantes(self,k):
         ini=t()
@@ -164,79 +165,105 @@ class Topo:
         self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
         
     def sobreponerse_mismo(self,k):
-        print(f"Si la capa {self.capa.upper()} tiene algun elemento que se sobrepone a si mismo - {k}",end="\t")
-        ini = t()
-        resultado = self.capaVali.iloc[
-            [i for i, geom in enumerate(self.capaVali.geometry)
-             if geom is not None and not geom.is_empty and
-             ((geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString') and not geom.is_simple)
-              or (geom.geom_type in ('Polygon', 'MultiPolygon') and not geom.is_valid))]
-        ].copy()
-        if not resultado.empty:
-            resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
-        cantidad = len(resultado)
-        print(f" {cantidad} elementos autointersecados.")
-        self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
-        return resultado
+        try:
+            ini = t()
+            resultado = self.capaVali.loc[
+                [i for i, geom in enumerate(self.capaVali.geometry)
+                if geom is not None and not geom.is_empty and
+                ((geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString') and not geom.is_simple)
+                or (geom.geom_type in ('Polygon', 'MultiPolygon') and not geom.is_valid))]
+            ].copy()
+            if not resultado.empty:
+                resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+
+                #resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
+            cantidad = len(resultado)
+            print(f" {cantidad} elementos autointersecados.")
+            self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
+            del resultado
+        except Exception as e:
+            self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
+            self.log(e)
+            print(e)
         
     def intersecar_mismo(self,k):
-        print(f"")
-        ini = t()
-        capa=self.getCapa()
-        posiciones = [
-            i for i, geom in enumerate(capa.geometry)
-            if geom is not None and not geom.is_empty
-            and geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString')
-            and not geom.is_simple
-        ]
-        resultado = capa.loc[posiciones]
-        if not resultado.empty:
-            resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
-        cantidad = len(resultado)
-        self.log(f"Se encontraron {cantidad} geometrías lineales que se intersectan a sí mismas.")
-        self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
-        return resultado
+        try:
+            ini = t()
+            posiciones = [
+                i for i, geom in enumerate(self.capaVali.geometry)
+                if geom is not None and not geom.is_empty
+                and geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString')
+                and not geom.is_simple
+            ]
+            resultado = self.capaVali.loc[posiciones]
+            if not resultado.empty:
+                resultado.compute().to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+                self.errores[k] = dict(cantidad=len(resultado),tiempo=f"{round(t()-ini,2)} segundos")
+                self.log(f"Regla Topologica {k} se valido satisfactoriamente")
+                del posiciones,resultado
+        except Exception as e:
+            self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
+            self.log(e)
+            print(e)
 
+
+    def intersecar_con(self,k):
+        ini=t()
+        try:
+            capas = self.reglas[k].get("capas")
+            array_inter=[]
+            for c in capas:
+                df = dgeo.read_parquet(f"{self.ruta}{c}.parquet",npartitions=4)
+                if self.capaVali.crs != df.crs: df = df.to_crs(self.capaVali.crs)
+                interseca = dgeo.sjoin(self.capaVali,df,how="inner",predicate="intersects")
+                interseca["interseca"]=c
+                array_inter.append(interseca)
+            total_intersecan = pan.concat(array_inter,ignore_index=True) if len(array_inter)>1 else array_inter[0] 
+            total_intersecan.compute().to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+            self.errores[k] = dict(cantidad=len(total_intersecan),tiempo=f"{round(t()-ini,2)} segundos")
+            self.log(f"Regla Topologica {k} se valido satisfactoriamente")
+            del capas,array_inter,interseca,total_intersecan
+        except Exception as e:
+            self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
+            self.log(e)
+            print(e)
 
     def multiparte(self,k):
-        ini=t()
-        multiparte = []
-        for idx, geom in self.capaVali.geometry.items():
-            if geom is None or geom.is_empty:
-                continue
-            if geom.geom_type.startswith("Multi"):
-                multiparte.append(idx)
-        resultado = self.capaVali.loc[multiparte].copy()
-        if not resultado.empty:
-            resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
-        print(f"Si la capa {self.capa.upper()} tiene algun elemento que sea {k}. Se encontraron {len(multiparte)} geometrías multiparte.")
-        self.errores[k] = dict(cantidad=len(multiparte), tiempo=f"{round(t()-ini,2)} segundos")
+        try:
+            ini=t()
+            from shapely import MultiLineString
+            multiparte = [v[0] for v in self.capaVali.iterrows() if isinstance(v[1].geometry,MultiLineString)]
+            resultado = self.capaVali.compute().loc[multiparte]
+            if not resultado.empty:
+                resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+            print(f"Si la capa {self.capa.upper()} tiene algun elemento que sea {k}. Se encontraron {len(multiparte)} geometrías multiparte.")
+            self.errores[k] = dict(cantidad=len(multiparte), tiempo=f"{round(t()-ini,2)} segundos")
+        except Exception as e:
+            self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
+            self.log(e)
+            print(e)
+        
     def sobreponerse_con(self,k):
-        ini=t()
-        capas = self.reglas[k].get('capas', [])
-        print(f"Si la capa {self.capa.upper()} se sobrepone con alguna de las capas {capas}")
-
-        if not capas:
-            self.errores[k] = dict(cantidad=0, tiempo=f"{round(t()-ini,2)} segundos")
-            return geo.GeoDataFrame(geometry=[], crs=self.capaVali.crs)
-
-        indices = set()
-        for capa_comp in capas:
-            capa_comp = dgeo.read_parquet(f"{self.ruta}{capa_comp}.parquet", columns=['geometry'])
-            capa_comp = capa_comp.to_crs(self.capaVali.crs)
-            sjoin = dgeo.sjoin(self.capaVali, capa_comp, how="inner", predicate="overlaps")
-
-            sjoin = sjoin.compute()
-            if not sjoin.empty:
-                indices.update(sjoin.index.tolist())
-
-        resultado = self.capaVali.loc[list(indices)].copy() if indices else self.capaVali.iloc[0:0].copy()
-        if not resultado.empty:
-            resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
-
-        print(f"Se encontraron {len(resultado)} geometrías de {self.capa.upper()} superpuestas con otras capas.")
-        self.errores[k] = dict(cantidad=len(resultado), tiempo=f"{round(t()-ini,2)} segundos")
-        return resultado
+        try:
+            ini=t()
+            capas = self.reglas[k].get('capas', [])
+            print(f"Si la capa {self.capa.upper()} se sobrepone con alguna de las capas {capas}")
+            array_sobre=[]
+            for c in capas:
+                df = dgeo.read_parquet(f"{self.ruta}{c}.parquet",npartitions=4)
+                if self.capaVali.crs != df.crs: df = df.to_crs(self.capaVali.crs)
+                sobrepone = dgeo.sjoin(self.capaVali,df,how="inner",predicate="overlap")
+                sobrepone["sobrepone"]=c
+                array_sobre.append(sobrepone)
+            total_sobrepone = pan.concat(array_sobre,ignore_index=True) if len(array_sobre)>1 else array_sobre[0]
+            total_sobrepone.compute().to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+            self.errores[k] = dict(cantidad=len(total_intersecan),tiempo=f"{round(t()-ini,2)} segundos")
+            self.log(f"Regla Topologica {k} se valido satisfactoriamente")
+            del capas,array_inter,interseca,total_intersecan
+        except Exception as e:
+            self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
+            self.log(e)
+            print(e)
  
     def extremos_no_conectan(self,k):
         print(f"Si la capa {self.capa.upper()} en alguno de sus extremos no interseca con algun elemento de las capas {self.reglas[k].get('capas')}")
@@ -286,7 +313,7 @@ class Topo:
         ini=t()
         resultado = self.capaVali[self.capaVali.geometry.length < self.reglas[k].get('tolerancia', 0.0)].copy()
         if not resultado.empty:
-            resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
+            resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
         print(f"Se encontraron {len(resultado)} geometrías de {self.capa.upper()} con longitud menor a la tolerancia.")
         self.errores[k] = dict(cantidad=len(resultado), tiempo=f"{round(t()-ini,2)} segundos")
 

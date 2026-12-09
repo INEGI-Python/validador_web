@@ -10,10 +10,10 @@ def discover_parquet_layers(folder: Path):
 
 def _run_rule(**args):
     
-    _capa = args.get("_capa")
+    topo =args.get("topo",{})
+    _capa = topo.capa
     _rule_name = args.get("_regla_name")
     _reglas = args.get("_reglas",{})
-    topo =args.get("topo",{})
     app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando")
     try:
         method_name = _reglas.get("metodo")
@@ -21,7 +21,9 @@ def _run_rule(**args):
             if method_name not in RULE_METHODS:
                 print(f"Método topológico no permitido: {method_name}")
                 return dict(rule=_rule_name,message=f"Metodo Topologico no permitido {method_name}")
+            
             getattr(topo, method_name)(_rule_name)
+            
             return None 
         
         expression = ast.parse(_reglas["funcion"], mode="eval").body
@@ -84,15 +86,14 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
     route = str(folder.resolve()) + "/"
     topo = Topo(route, layer_name, rules, tarea_id=tarea_id)
     execution_errors = []
-    print("TOPO_REGLAS",topo.reglas)
-    array_reglas = [dict(_capa=capa,_reglas=reglas,topo=topo) for capa,reglas in topo.reglas.items() if capa==layer_name]
+    
     #nucleos = int(cpu_count()/2) 
     #print(nucleos)
     #with Pool(nucleos) as pool:
         #execution_errors = pool.map(_run_rule,array_reglas)
-    print(array_reglas)
-    execution_errors =[e for e in [_run_rule(topo=topo,_capa=layer_name,_regla_name=r,_reglas=v) for r,v in  topo.reglas.items()] if e is not None]
-    
+   
+    execution_errors =[e for e in [_run_rule(topo=topo,_regla_name=r,_reglas=v) for r,v in  topo.reglas.items()] if e is not None]
+    print(execution_errors)
     app.routes.api.actualizar_tarea(tarea_id, f"{layer_name} - Validación completada", "completada")
     
     
