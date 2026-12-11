@@ -644,38 +644,44 @@
       "funcion": "topo.pseudonodos('Pseudonodos')",
       "metodo": "pseudonodos",
       "codigo_regla": "RL01",
-      "descripcion": "No debe tener pseudo nodos"
+      "descripcion": "No debe tener pseudo nodos",
+      "enabled": true
     },
     "Sobreponerse": {
       "funcion": "topo.sobreponerse('Sobreponerse')",
       "metodo": "sobreponerse",
       "codigo_regla": "RL03",
-      "descripcion": "No debe sobreponerse"
+      "descripcion": "No debe sobreponerse",
+      "enabled": true
     },
     "Sobreponerse_Mismo": {
       "funcion": "topo.sobreponerse_mismo('Sobreponerse_Mismo')",
       "metodo": "sobreponerse_mismo",
       "codigo_regla": "RL06",
-      "descripcion": "No debe sobreponerse consigo mismo"
+      "descripcion": "No debe sobreponerse consigo mismo",
+      "enabled": true
     },
     "Intersecar_Mismo": {
       "funcion": "topo.intersecar_mismo('Intersecar_Mismo')",
       "metodo": "intersecar_mismo",
       "codigo_regla": "RL07",
-      "descripcion": "No debe cruzarse consigo mismo"
+      "descripcion": "No debe cruzarse consigo mismo",
+      "enabled": true
     },
     "Multiparte": {
       "funcion": "topo.multiparte('Multiparte')",
       "metodo": "multiparte",
       "codigo_regla": "RL08",
-      "descripcion": "Debe ser una sola parte"
+      "descripcion": "Debe ser una sola parte",
+      "enabled": true
     },
     "Menor_Tolerancia_Cluster": {
       "funcion": "topo.menor_tolerancia_cluster('Menor_Tolerancia_Cluster')",
       "metodo": "menor_tolerancia_cluster",
       "codigo_regla": "RL0A",
       "descripcion": "Debe ser mayor que la tolerancia del clúster",
-      "tolerancia": 0.001
+      "tolerancia": 0.001,
+      "enabled": true
     },
     "Sobreponerse_Con": {
       "funcion": "topo.sobreponerse_con('Sobreponerse_Con')",
@@ -686,7 +692,8 @@
         "vialidad_l",
         "carretera_l",
         "camino_l"
-      ]
+      ],
+      "enabled": true
     },
     "Fuera_De": {
       "funcion": "topo.fueraDe('Fuera_De')",
@@ -695,7 +702,8 @@
       "descripcion": "Debe estar dentro de",
       "capas": [
         "poligono_nacional_a"
-      ]
+      ],
+      "enabled": true
     }
   },
   "cenote_a": {
@@ -3033,13 +3041,15 @@
       "descripcion": "No debe tener pseudo nodos",
       "excepciones": [
         "No aplica cuando el pseudo nodo tenga dos valores diferentes en el atributo Nombre geográfico."
-      ]
+      ],
+      "enabled": false
     },
     "Sobreponerse": {
       "funcion": "topo.sobreponerse('Sobreponerse')",
       "metodo": "sobreponerse",
       "codigo_regla": "RL03",
-      "descripcion": "No debe sobreponerse"
+      "descripcion": "No debe sobreponerse",
+      "enabled": false
     },
     "Sobreponerse_Mismo": {
       "funcion": "topo.sobreponerse_mismo('Sobreponerse_Mismo')",
@@ -3052,13 +3062,15 @@
       "funcion": "topo.intersecar_mismo('Intersecar_Mismo')",
       "metodo": "intersecar_mismo",
       "codigo_regla": "RL07",
-      "descripcion": "No debe cruzarse consigo mismo"
+      "descripcion": "No debe cruzarse consigo mismo",
+      "enabled": false
     },
     "Multiparte": {
       "funcion": "topo.multiparte('Multiparte')",
       "metodo": "multiparte",
       "codigo_regla": "RL08",
-      "descripcion": "Debe ser una sola parte"
+      "descripcion": "Debe ser una sola parte",
+      "enabled": false
     },
     "Menor_Tolerancia_Cluster": {
       "funcion": "topo.menor_tolerancia_cluster('Menor_Tolerancia_Cluster')",
@@ -3076,7 +3088,8 @@
       "capas": [
         "camino_l",
         "carretera_l"
-      ]
+      ],
+      "enabled": false
     },
     "Fuera_De": {
       "funcion": "topo.fueraDe('Fuera_De')",
@@ -3099,7 +3112,8 @@
         "frente_de_manzana_l",
         "bordo_l",
         "instalacion_portuaria_l"
-      ]
+      ],
+      "enabled": false
     }
   },
   "brecha_vereda_l": {

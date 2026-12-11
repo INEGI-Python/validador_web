@@ -490,7 +490,12 @@ font-size:smaller;
 	cursor: pointer;
 	color:#e00404;
 }
-
+.fa-caret-down{
+	padding-left: 8px;
+}
+.fa-caret-up{
+	padding-left: 8px;
+}
 
 
     .bar{position:fixed;top:0;left:0;right:0;z-index:10}

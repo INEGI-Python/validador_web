@@ -32,7 +32,7 @@ class Topo:
         self.capa = capa
         self.reglas = reglas
         self.tarea_id = tarea_id
-        self.capaVali = None 
+        self.capaVali = None
         self.errores = {}
         self.cargarDatos()
 
@@ -51,22 +51,30 @@ class Topo:
         self.log(f"Si la capa {self.capa.upper()} se {self.reglas[k].get('funcion').split('(')[0]} con las capas  {self.reglas[k].get('capas',None)}, usando una tolerancia de {self.reglas[k].get('tolerancia')} con las siguientes excepciones {self.reglas[k].get('excepciones')}")
     def fueraDe(self,k):
         ini=t()
+        capas = self.reglas[k]['capas']
+        array_dentro,capas_faltantes=[],[]
+        for  c in capas:
+            _capa = Path(self.ruta).joinpath(f"{c}.parquet")
+            if c=="poligono_nacional_a" or _capa.is_file():
+                ddf = dgeo.read_parquet(NATIONAL_POLYGON if c=="poligono_nacional_a" else f"{self.ruta}{c}.parquet",columns=['geometry']).compute()
+                if self.capaVali.crs != ddf.crs: ddf = ddf.to_crs(self.capaVali.crs)
+                dentro = dgeo.sjoin(self.capaVali,ddf,  how="inner", predicate="within")
+                print(dentro)
+                dentro["dentro"]=c
+                array_dentro.append(dentro)
+            else:
+                capas_faltantes.append(_capa)
+        dentro = array_dentro[0] if len(array_dentro)==1 else pan.concat(array_dentro,ignore_index=True)
+        lista_dentro = list(dentro.index)
         try:
-            capas = self.reglas[k].get["capas"]
-            array_dentro=[]
-            for  c in capas:
-                ddf = dgeo.read_parquet(NATIONAL_POLYGON if c=="poligono_nacional_a" else f"{self.ruta}{c}.parquet",columns=['geometry'],npartitions=4)
-                if self.capaVali.crs != ddf.crs:
-                    ddf = ddf.to_crs(self.capaVali.crs)
-                array_dentro.extend(list(dgeo.sjoin(self.capaVali,ddf,  how="inner", predicate="within").index))
-
             capaVali = self.capaVali.compute()
-            afuera = capaVali[~capaVali.index.isin(array_dentro)]
+            #print(capaVali)
+            afuera = capaVali[~capaVali.index.isin(lista_dentro)]
             afuera.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-            self.errores[k] = dict(cantidad=len(afuera),tiempo=f"{round(t()-ini,2)} segundos")
+            self.errores[k] = dict(cantidad=len(afuera),tiempo=f"{round(t()-ini,2)} segundos",capas_faltantes=capas_faltantes)
             self.log(f"Regla Topologica 'Fuera de' se valido satisfactoriamente")
-            del capaVali, pol_nal, dentro, afuera
-        except Exception as e:
+            del capaVali, ddf, dentro, afuera
+        except Exception as e:            
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
             print(e)
@@ -210,17 +218,23 @@ class Topo:
     def intersecar_con(self,k):
         ini=t()
         try:
+            interseca = None
             capas = self.reglas[k].get("capas")
-            array_inter=[]
+            capaVali = self.capaVali.spatial_shuffle(by="hilbert")
+            array_inter,capas_faltante=[],[]
             for c in capas:
-                df = dgeo.read_parquet(f"{self.ruta}{c}.parquet",npartitions=4)
-                if self.capaVali.crs != df.crs: df = df.to_crs(self.capaVali.crs)
-                interseca = dgeo.sjoin(self.capaVali,df,how="inner",predicate="intersects")
-                interseca["interseca"]=c
-                array_inter.append(interseca)
+                _capa = Path(self.ruta).joinpath(f"{c}.parquet")
+                if _capa.is_file():
+                    df = dgeo.read_parquet(f"{self.ruta}{c}.parquet",npartitions=4).spatial_shuffle(by="hilbert")
+                    if self.capaVali.crs != df.crs: df = df.to_crs(self.capaVali.crs)
+                    interseca = dgeo.sjoin(capaVali,df)
+                    interseca["interseca"]=c
+                    array_inter.append(interseca)
+                else:
+                    capas_faltante.append(_capa)
             total_intersecan = pan.concat(array_inter,ignore_index=True) if len(array_inter)>1 else array_inter[0] 
             total_intersecan.compute().to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-            self.errores[k] = dict(cantidad=len(total_intersecan),tiempo=f"{round(t()-ini,2)} segundos")
+            self.errores[k] = dict(cantidad=len(total_intersecan),tiempo=f"{round(t()-ini,2)} segundos", capas_faltantes=capas_faltante)
             self.log(f"Regla Topologica {k} se valido satisfactoriamente")
             del capas,array_inter,interseca,total_intersecan
         except Exception as e:
@@ -236,8 +250,9 @@ class Topo:
             resultado = self.capaVali.compute().loc[multiparte]
             if not resultado.empty:
                 resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-            print(f"Si la capa {self.capa.upper()} tiene algun elemento que sea {k}. Se encontraron {len(multiparte)} geometrías multiparte.")
+            self.log(f"Si la capa {self.capa.upper()} tiene algun elemento que sea {k}. Se encontraron {len(multiparte)} geometrías multiparte.")
             self.errores[k] = dict(cantidad=len(multiparte), tiempo=f"{round(t()-ini,2)} segundos")
+            del multiparte,resultado
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
@@ -248,7 +263,7 @@ class Topo:
             ini=t()
             capas = self.reglas[k].get('capas', [])
             print(f"Si la capa {self.capa.upper()} se sobrepone con alguna de las capas {capas}")
-            array_sobre=[]
+            array_sobre,sobrepone=[],None
             for c in capas:
                 df = dgeo.read_parquet(f"{self.ruta}{c}.parquet",npartitions=4)
                 if self.capaVali.crs != df.crs: df = df.to_crs(self.capaVali.crs)
@@ -257,9 +272,9 @@ class Topo:
                 array_sobre.append(sobrepone)
             total_sobrepone = pan.concat(array_sobre,ignore_index=True) if len(array_sobre)>1 else array_sobre[0]
             total_sobrepone.compute().to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-            self.errores[k] = dict(cantidad=len(total_intersecan),tiempo=f"{round(t()-ini,2)} segundos")
+            self.errores[k] = dict(cantidad=len(total_sobrepone),tiempo=f"{round(t()-ini,2)} segundos")
             self.log(f"Regla Topologica {k} se valido satisfactoriamente")
-            del capas,array_inter,interseca,total_intersecan
+            del capas,array_sobre,sobrepone,total_sobrepone
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
@@ -316,6 +331,7 @@ class Topo:
             resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
         print(f"Se encontraron {len(resultado)} geometrías de {self.capa.upper()} con longitud menor a la tolerancia.")
         self.errores[k] = dict(cantidad=len(resultado), tiempo=f"{round(t()-ini,2)} segundos")
+
 
 
     

@@ -23,8 +23,7 @@ def _run_rule(**args):
                 return dict(rule=_rule_name,message=f"Metodo Topologico no permitido {method_name}")
             
             getattr(topo, method_name)(_rule_name)
-            
-            return None 
+            return None if len(topo.errores.get("capas_faltantes",[]))==0 else {"rule":_rule_name,"message":topo.errores.get("capas_faltantes")}
         
         expression = ast.parse(_reglas["funcion"], mode="eval").body
         if (
@@ -106,6 +105,7 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
         count = int(detail.get("cantidad", 0) or 0)
         total += count
         status = detail.get("status","ok")
+        faltan = detail.get("capas_faltantes",[])
         rule_results.append({ 
             "name": name,
             "count": count if status=="ok" else detail.get("descripcion","Método topológico no permitido"),
