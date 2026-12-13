@@ -164,19 +164,28 @@ ejecutor = ThreadPoolExecutor(max_workers=1)
 tareas = {}
 tareas_bloqueada = Lock() 
 
-def actualizar_tarea(tarea_id, mensaje=None, estado=None):
+def actualizar_tarea(tarea_id, mensaje=None, estado=None,_regla=None,activa=None):
     with tareas_bloqueada:
         tareas[tarea_id]["contador"] += 1
         tareas[tarea_id]["mensaje"] = mensaje if mensaje is not None else tareas[tarea_id].get("mensaje", "")
         tareas[tarea_id]["estado"] = estado if estado is not None else tareas[tarea_id].get("estado", "")
+        if activa is not None:
+            tareas[tarea_id]["regla_activa"]=activa
+        if _regla is not None:
+            tareas[tarea_id]["reglas_ejecutadas"].append(_regla)
 
 ##@api_bp.post("/validate")
 def validate(tarea_id:str,data):
     try:
         layers = data.get("layers",[])
         reglas = data.get("reglas",[])
+        _nom_layer = reglas.keys()
+        _rules = reglas.get(list(_nom_layer)[0],[]).keys()
         tareas[tarea_id]["estado"]="Validando"
-        tareas[tarea_id]["mensaje"]="Validando capa: {layer}"
+        tareas[tarea_id]["mensaje"]=f"Validando capa: {layers}"
+        tareas[tarea_id]["reglas"]=list(_rules)
+        tareas[tarea_id]["reglas_ejecutadas"]=[]
+        tareas[tarea_id]["regla_activa"]="Ninguna"
         result = prepare_and_validate(layers,reglas,tareas[tarea_id])
         with tareas_bloqueada:
             tareas[tarea_id]["estado"] ="Completado"

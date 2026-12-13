@@ -2,11 +2,13 @@ import pandas as pan
 import geopandas as geo
 import dask_geopandas as dgeo
 from dask.distributed import Client, LocalCluster
+import dask.dataframe as  dd
 from shapely.geometry import Point
 from time import time as t
 from pathlib import Path
 import sys
 import re
+
 
 
 RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
@@ -27,26 +29,38 @@ def fecha():
 
 
 class Topo:
-    def __init__(self,ruta,capa,reglas,tarea_id=None):
+    def __init__(self,ruta,capa,reglas,tarea_id=None,campos=None):
         self.ruta = ruta
         self.capa = capa
         self.reglas = reglas
         self.tarea_id = tarea_id
         self.capaVali = None
         self.errores = {}
-        self.cargarDatos()
+        self.cargarDatos(campos)
 
         
     def log(self,txt):
         a = open("depurar.log","a+")
         a.write(f"{fecha()} - {self.tarea_id} - {txt}\n")
         a.close()
-    def cargarDatos(self):
-        self.capaVali = dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",npartitions=4)
+    def cargarDatos(self,campos=None):
+        self.capaVali = dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",npartitions=4,columns=campos)
         self.log(f"Se cargo la capa {self.capa}")
-    def getCapa(self,compute=False):
-        return self.capaVali.compute() if compute else self.capaVali.copy()
+    def getCapa(self,spatial=False):
+        return self.capaVali.spatial_shuffle(by="hilbert") if spatial else self.capaVali.copy()
         #return capa.spatial_shuffle(by="hilbert",)
+    def _iterar_lotes_geoparquet(self, ruta, batch_size=2000):
+        import pyarrow.dataset as parquet_dataset
+
+        dataset = parquet_dataset.dataset(ruta, format="parquet")
+        offset = 0
+        for lote in dataset.to_batches(batch_size=batch_size):
+            capa = geo.GeoDataFrame.from_arrow(lote)
+            if isinstance(capa.index, pan.RangeIndex):
+                capa.index = pan.RangeIndex(offset, offset + len(capa))
+            offset += len(capa)
+            yield capa
+
     def noSeparado(self,k):
         self.log(f"Si la capa {self.capa.upper()} se {self.reglas[k].get('funcion').split('(')[0]} con las capas  {self.reglas[k].get('capas',None)}, usando una tolerancia de {self.reglas[k].get('tolerancia')} con las siguientes excepciones {self.reglas[k].get('excepciones')}")
     def fueraDe(self,k):
@@ -148,47 +162,72 @@ class Topo:
         self.log(f"Si la capa {self.capa.upper()} tiene uno o mas o mas elementos de la misma capa sobrepuestos entre ellos -  {k} ")
         ini = t()
         datos = self.getCapa()
-        if datos.empty:
-            resultado = datos.copy()
-        else:
-            # Use a positional identifier so this also works when the source
-            # index is duplicated or has a non-integer type.
-            izquierda = datos[['geometry']].copy()
-            derecha = datos[['geometry']].copy()
-            izquierda['_id_izq'] = range(len(izquierda))
-            derecha['_id_der'] = range(len(derecha))
-            pares = geo.sjoin(
-                izquierda, derecha, how='inner', predicate='overlaps',
-                lsuffix='izq', rsuffix='der'
-            )
-            pares = pares[pares['_id_izq'] < pares['_id_der']]
-            posiciones = set(pares['_id_izq'].tolist()) | set(pares['_id_der'].tolist())
-            resultado = datos.iloc[sorted(posiciones)].copy() if posiciones else datos.iloc[0:0].copy()
 
-        if not resultado.empty:
+        def agregar_identificador(particion, partition_info=None):
+            particion = particion.copy()
+            numero_particion = partition_info["number"]
+            particion["_id_sobreponerse"] = [
+                f"{numero_particion}:{indice}" for indice in range(len(particion))
+            ]
+            return particion
+
+        meta = datos._meta.copy()
+        meta.attrs = {}
+        meta["_id_sobreponerse"] = pan.Series(dtype="object")
+        datos = datos.map_partitions(
+            agregar_identificador, meta=meta, partition_info=True
+        )
+        izquierda = datos[["geometry", "_id_sobreponerse"]].rename(
+            columns={"_id_sobreponerse": "_id_izq"}
+        )
+        derecha = datos[["geometry", "_id_sobreponerse"]].rename(
+            columns={"_id_sobreponerse": "_id_der"}
+        )
+        pares = dgeo.sjoin(
+            izquierda, derecha, how="inner", predicate="overlaps"
+        )
+        pares = pares[pares["_id_izq"] < pares["_id_der"]]
+        pares_ids = pares[["_id_izq", "_id_der"]].compute()
+        identificadores = (
+            set(pares_ids["_id_izq"]) | set(pares_ids["_id_der"])
+        )
+        resultado = (
+            datos[datos["_id_sobreponerse"].isin(identificadores)]
+            .drop(columns="_id_sobreponerse")
+            .compute()
+        )
+
+        cantidad = len(resultado.index)
+        if cantidad > 0:
             resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
             #resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
-        cantidad = len(resultado)
         self.log(f"Se encontraron {cantidad} geometrías de {self.capa.upper()} sobrepuestas entre sí.")
         self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
         
     def sobreponerse_mismo(self,k):
         try:
             ini = t()
-            resultado = self.capaVali.loc[
-                [i for i, geom in enumerate(self.capaVali.geometry)
-                if geom is not None and not geom.is_empty and
-                ((geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString') and not geom.is_simple)
-                or (geom.geom_type in ('Polygon', 'MultiPolygon') and not geom.is_valid))]
-            ].copy()
-            if not resultado.empty:
-                resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+            ruta_capa = Path(self.ruta) / f"{self.capa}.parquet"
+            resultados = []
+            for capa in self._iterar_lotes_geoparquet(ruta_capa):
+                posiciones = [
+                    i for i, geom in enumerate(capa.geometry)
+                    if geom is not None and not geom.is_empty and
+                    ((geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString') and not geom.is_simple)
+                    or (geom.geom_type in ('Polygon', 'MultiPolygon') and not geom.is_valid))
+                ]
+                if posiciones:
+                    resultados.append(capa.iloc[posiciones])
 
-                #resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
-            cantidad = len(resultado)
+            if resultados:
+                resultado = pan.concat(resultados)
+                resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+                cantidad = len(resultado)
+            else:
+                cantidad = 0
             print(f" {cantidad} elementos autointersecados.")
             self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
-            del resultado
+            self.log(f"Regla Topologica {k} se valido satisfactoriamente")
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
@@ -197,48 +236,72 @@ class Topo:
     def intersecar_mismo(self,k):
         try:
             ini = t()
-            posiciones = [
-                i for i, geom in enumerate(self.capaVali.geometry)
-                if geom is not None and not geom.is_empty
-                and geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString')
-                and not geom.is_simple
-            ]
-            resultado = self.capaVali.loc[posiciones]
-            if not resultado.empty:
-                resultado.compute().to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-                self.errores[k] = dict(cantidad=len(resultado),tiempo=f"{round(t()-ini,2)} segundos")
-                self.log(f"Regla Topologica {k} se valido satisfactoriamente")
-                del posiciones,resultado
+            ruta_capa = Path(self.ruta) / f"{self.capa}.parquet"
+            resultados = []
+            for capa in self._iterar_lotes_geoparquet(ruta_capa):
+                posiciones = [
+                    i for i, geom in enumerate(capa.geometry)
+                    if geom is not None and not geom.is_empty
+                    and geom.geom_type in ('LineString', 'LinearRing', 'MultiLineString')
+                    and not geom.is_simple
+                ]
+                if posiciones:
+                    resultados.append(capa.iloc[posiciones])
+
+            if resultados:
+                resultado = pan.concat(resultados)
+                resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+                cantidad = len(resultado)
+            else:
+                cantidad = 0
+            self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
+            self.log(f"Regla Topologica {k} se valido satisfactoriamente")
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
             print(e)
 
-
     def intersecar_con(self,k):
-        ini=t()
         try:
-            interseca = None
-            capas = self.reglas[k].get("capas")
-            capaVali = self.capaVali.spatial_shuffle(by="hilbert")
-            array_inter,capas_faltante=[],[]
+            ini = t()
+            capas = self.reglas[k].get("capas", [])
+            print(f"Si la capa {self.capa.upper()} interseca con alguna de las capas {capas}")
+
+            ruta_capa_validar = Path(self.ruta) / f"{self.capa}.parquet"
+            array_interseca = []
             for c in capas:
-                _capa = Path(self.ruta).joinpath(f"{c}.parquet")
-                if _capa.is_file():
-                    df = dgeo.read_parquet(f"{self.ruta}{c}.parquet",npartitions=4).spatial_shuffle(by="hilbert")
-                    if self.capaVali.crs != df.crs: df = df.to_crs(self.capaVali.crs)
-                    interseca = dgeo.sjoin(capaVali,df)
-                    interseca["interseca"]=c
-                    array_inter.append(interseca)
-                else:
-                    capas_faltante.append(_capa)
-            total_intersecan = pan.concat(array_inter,ignore_index=True) if len(array_inter)>1 else array_inter[0] 
-            total_intersecan.compute().to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-            self.errores[k] = dict(cantidad=len(total_intersecan),tiempo=f"{round(t()-ini,2)} segundos", capas_faltantes=capas_faltante)
+                ruta_capa_comparar = Path(self.ruta) / f"{c}.parquet"
+                df = geo.read_parquet(ruta_capa_comparar, columns=["geometry"])
+                if self.capaVali.crs != df.crs:
+                    df = df.to_crs(self.capaVali.crs)
+
+                for capa_validar in self._iterar_lotes_geoparquet(
+                    ruta_capa_validar
+                ):
+                    interseca = geo.sjoin(
+                        capa_validar,
+                        df,
+                        how="inner",
+                        predicate="intersects"
+                    )
+                    if not interseca.empty:
+                        interseca["interseca"] = c
+                        array_interseca.append(interseca)
+
+            if array_interseca:
+                resultado = (
+                    pan.concat(array_interseca, ignore_index=True)
+                    if len(array_interseca) > 1
+                    else array_interseca[0]
+                )
+                resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
+                cantidad = len(resultado)
+            else:
+                cantidad = 0
+            self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
             self.log(f"Regla Topologica {k} se valido satisfactoriamente")
-            del capas,array_inter,interseca,total_intersecan
         except Exception as e:
-            self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
+            self.errores[k] = dict(status="error", cantidad=0, descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
             print(e)
 
@@ -260,21 +323,49 @@ class Topo:
         
     def sobreponerse_con(self,k):
         try:
+            import gc
+
             ini=t()
             capas = self.reglas[k].get('capas', [])
             print(f"Si la capa {self.capa.upper()} se sobrepone con alguna de las capas {capas}")
-            array_sobre,sobrepone=[],None
+            ruta_capa_validar = Path(self.ruta) / f"{self.capa}.parquet"
+            array_sobre = []
             for c in capas:
-                df = dgeo.read_parquet(f"{self.ruta}{c}.parquet",npartitions=4)
-                if self.capaVali.crs != df.crs: df = df.to_crs(self.capaVali.crs)
-                sobrepone = dgeo.sjoin(self.capaVali,df,how="inner",predicate="overlap")
-                sobrepone["sobrepone"]=c
-                array_sobre.append(sobrepone)
-            total_sobrepone = pan.concat(array_sobre,ignore_index=True) if len(array_sobre)>1 else array_sobre[0]
-            total_sobrepone.compute().to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-            self.errores[k] = dict(cantidad=len(total_sobrepone),tiempo=f"{round(t()-ini,2)} segundos")
+                ruta_capa_comparar = Path(self.ruta) / f"{c}.parquet"
+                for capa_validar in self._iterar_lotes_geoparquet(
+                    ruta_capa_validar, batch_size=25000
+                ):
+                    resultados_lote = []
+                    for df in self._iterar_lotes_geoparquet(
+                        ruta_capa_comparar, batch_size=10000
+                    ):
+                        if capa_validar.crs != df.crs:
+                            df = df.to_crs(capa_validar.crs)
+                        sobrepone = geo.sjoin(
+                            capa_validar, df, how="inner", predicate="overlaps"
+                        )
+                        if not sobrepone.empty:
+                            sobrepone["sobrepone"] = c
+                            resultados_lote.append(sobrepone)
+                        del df, sobrepone
+                        gc.collect()
+                    if resultados_lote:
+                        array_sobre.append(pan.concat(resultados_lote))
+
+            if array_sobre:
+                total_sobrepone = (
+                    pan.concat(array_sobre, ignore_index=True)
+                    if len(array_sobre) > 1
+                    else array_sobre[0]
+                )
+                total_sobrepone.to_parquet(
+                    f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet"
+                )
+                cantidad = len(total_sobrepone)
+            else:
+                cantidad = 0
+            self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
             self.log(f"Regla Topologica {k} se valido satisfactoriamente")
-            del capas,array_sobre,sobrepone,total_sobrepone
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
@@ -324,13 +415,17 @@ class Topo:
         return errores
 
     def menor_tolerancia_cluster(self,k):
-        print(f"Si la capa {self.capa.upper()} tiene algun elemento que sea menor a la tolerancia {self.reglas[k].get('tolerancia')}")
         ini=t()
-        resultado = self.capaVali[self.capaVali.geometry.length < self.reglas[k].get('tolerancia', 0.0)].copy()
-        if not resultado.empty:
+        self.log(f"Si la capa {self.capa.upper()} tiene algun elemento que sea menor a la tolerancia {self.reglas[k].get('tolerancia')}")
+        _capa=self.getCapa()
+        _capa["largo"]=_capa.geometry.length
+        resultado =_capa[_capa["largo"] < self.reglas[k].get('tolerancia', 0.0)]
+        if len(resultado.index)>0:
             resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-        print(f"Se encontraron {len(resultado)} geometrías de {self.capa.upper()} con longitud menor a la tolerancia.")
-        self.errores[k] = dict(cantidad=len(resultado), tiempo=f"{round(t()-ini,2)} segundos")
+            self.errores[k] = dict(cantidad=len(resultado), tiempo=f"{round(t()-ini,2)} segundos",status="errores")
+        else:
+            self.errores[k] = dict(cantidad=0, tiempo=f"{round(t()-ini,2)} segundos",status="Correcto")
+        print(f"Se encontraron {len(resultado.index)} geometrías de {self.capa.upper()} con longitud menor a la tolerancia.")
 
 
 
@@ -344,12 +439,15 @@ class operacionesGeometricas:
         self.layer = datos.get("layer","")
         self.crs = datos.get("crs","EPSG:6372")
         self.metodo = datos["metodo"]
+        self.dirOut = Path(datos.get("dirOut","C:/"))
         getattr(self,self.metodo)()
    
     def convertir2parquet(self):
+        import duckdb
         try:
-            ddf = dgeo.read_file(self.source,layer=self.layer,npartitions=8).to_crs(crs=self.crs) if self.source.suffix==".gpkg" else dgeo.read_file(self.source,npartitions=8).to_crs(crs=self.crs)
+            ddf = dgeo.read_file(self.source,layer=self.layer,npartitions=32).to_crs(crs=self.crs) if self.source.suffix==".gpkg" else dgeo.read_file(self.source,npartitions=32).to_crs(crs=self.crs)
             #ddf6372 = ddf.to_crs(crs="EPSG:6372") if ddf.crs.to_string()!="EPSG:6372" else ddf
+            print(ddf)
             self.dirOut = self.source.parent.joinpath(self.layer+".parquet")
             print(ddf.crs)
             import shutil
@@ -357,11 +455,23 @@ class operacionesGeometricas:
                 shutil.rmtree(self.dirOut)
             elif self.dirOut.exists():
                 self.dirOut.unlink()
-            ddf.compute().set_crs(self.crs).to_parquet(self.dirOut, index=False)
+            ddf.to_parquet(self.dirOut,compression="snappy")
+            self.dirOut.rename(f"{str(self.dirOut.parent)}\\{self.dirOut.stem}")
+            self.unir_particiones()
             
         except Exception as e:
             print(f"Error al convertir a parquet: {e}")
-
+    def unir_particiones(self):
+        import pyarrow.dataset as ds
+        import pyarrow.parquet as pq
+        print(self.dirOut)
+        dataset = ds.dataset(str(self.dirOut),format="parquet",partitioning="hive")
+        scanner= dataset.scanner(batch_size=50_000)
+        with pq.ParquetWriter(str(self.dirOut.parent)+"\\"+self.dirOut.stem+".parquet",schema=dataset.schema,compression="zstd",compression_level=3) as writer:
+            for batch in scanner.to_batches():
+                writer.write_batch(batch)
+        print("Unión completada con exito")
+        
     def reproyectar(self):
         tmp = geo.read_file(self.source,layer=self.layer,rows=1) if self.source.suffix==".gpkg" else geo.read_file(self.source,rows=1)
         if tmp.crs.to_string()==self.crs:

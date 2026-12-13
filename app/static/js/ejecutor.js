@@ -76,6 +76,19 @@
                         const estado = tarea.estado.toLowerCase();
                         const mensaje = tarea.mensaje || tarea.message || "";
                         $stat.html(`${mensaje}...`);
+                        let $progreso = $("<div>").attr("id","contenedorReglas")
+                        console.log(tarea.reglas)
+                        tarea.reglas.forEach(e => {
+                            let $_rule = $("<div>").html(e).addClass("listaReglas")
+                            if (tarea.reglas_ejecutadas.includes(e))
+                                $_rule.removeClass("regla_activa").addClass("regla_ejec")
+                            if (tarea.regla_activa==e)
+                                $_rule.addClass("regla_activa")
+                            $progreso.append($_rule)
+                        });
+                        $stat.html($progreso)
+                            
+                    
                         this._emit("estado", { id, tarea });
 
                         if (estado === "completada" || estado === "completado" || estado === "completed" || estado === "success") {

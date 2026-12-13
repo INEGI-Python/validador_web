@@ -14,7 +14,7 @@ def _run_rule(**args):
     _capa = topo.capa
     _rule_name = args.get("_regla_name")
     _reglas = args.get("_reglas",{})
-    app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando")
+    app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",None,_rule_name)
     try:
         method_name = _reglas.get("metodo")
         if method_name:
@@ -23,6 +23,7 @@ def _run_rule(**args):
                 return dict(rule=_rule_name,message=f"Metodo Topologico no permitido {method_name}")
             
             getattr(topo, method_name)(_rule_name)
+            app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",_rule_name)
             return None if len(topo.errores.get("capas_faltantes",[]))==0 else {"rule":_rule_name,"message":topo.errores.get("capas_faltantes")}
         
         expression = ast.parse(_reglas["funcion"], mode="eval").body
@@ -48,7 +49,7 @@ def _run_rule(**args):
 
 
 def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=None):
-    print(list(layer_rules.keys()))
+    reglas=list(layer_rules.keys())
     if not layer_rules:
         return {
             "layer": layer_name,

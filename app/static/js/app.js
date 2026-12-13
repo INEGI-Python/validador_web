@@ -409,7 +409,8 @@ function renderConfiguredRules(layers) {
         layerToggle.addEventListener('change', () => {
             updateLayerEnabled(layerName, layerToggle.checked);
         });
-        let $flecha = $("<i>").addClass("fa fa-caret-down").attr({"aria-hidden":"true"})
+        let $flecha = $("<i>").attr({"aria-hidden":"true"})
+        $flecha.addClass("fa fa-caret-down")
         const title = document.createElement('strong');
         title.textContent = layerName;
         layerToggleLabel.append(layerToggle, title);
@@ -421,11 +422,9 @@ function renderConfiguredRules(layers) {
         card.addEventListener('click', (event) => {
             let $fle = $(event.currentTarget)[0].children[0].children[1].children[0]
             if ($fle.classList[1]=="fa-caret-down"){
-                $flecha.removeClass("fa-caret-down").addClass("fa-caret-up")
-                $(event.currentTarget)[0].children[0].children[1].children[0].innerHTML=$flecha.outerHTML;
+                count.innerHTML = `${entries.length} regla${entries.length === 1 ? '' : 's'} ${$flecha.removeClass("fa-caret-down").addClass("fa-caret-up")[0].outerHTML}`;
             }else{
-                $flecha.removeClass("fa-caret-up").addClass("fa-caret-down")
-                $(event.currentTarget)[0].children[0].children[1].children[0].innerHTML=$flecha.outerHTML
+                count.innerHTML = `${entries.length} regla${entries.length === 1 ? '' : 's'} ${$flecha.removeClass("fa-caret-up").addClass("fa-caret-down")[0].outerHTML}`;
             }
     
         });
