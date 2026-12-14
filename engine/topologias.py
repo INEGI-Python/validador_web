@@ -17,13 +17,6 @@ NATIONAL_POLYGON = RESOURCE_ROOT / "engine" / "poligono_nacional_a.parquet"
 
        
 
-def fecha():
-    import datetime as dt   
-    mes = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]
-    t = dt.datetime.today()
-    d = str(t)[5:-5]
-    return f"|{d[3:5]} de {mes[int(d[0:2])-1] } {d[6:]}|"
-
 
 
 class Topo:
@@ -35,14 +28,17 @@ class Topo:
         self.tarea_id = tarea_id
         self.errores = {}
         self.cpuServer = self.checaCPU()
-        self.particiones = None
+        self.particiones = self._particiones_por_tamano()
         self.__capa = self.capaVali()
+        print(self.__capa)
 
     def checaCPU(self):
         ram_gb = psutil.virtual_memory().total / (1024**3)
         ram_disp_gb = psutil.virtual_memory().available / (1024**3)
         cpu_cores = os.cpu_count()
-        return dict(ram_gb=ram_gb,ram_disp_gb=ram_disp_gb,cpu_cores=cpu_cores)
+        cpu=dict(ram_gb=ram_gb,ram_disp_gb=ram_disp_gb,cpu_cores=cpu_cores)
+        print(cpu)
+        return cpu
     
     def tamCapa(self, capa=None):
         """Devuelve el tamaño en bytes del geoparquet sin cargar sus datos."""
@@ -53,30 +49,27 @@ class Topo:
 
     def _particiones_por_tamano(self, capa=None):
         # Apunta a particiones de hasta 128 MiB y evita exceder dos por núcleo.
-        tamano = self.tamCapa(capa)
-        tamano_particion = 128 * 1024**2
-        limite = max(1, (self.cpuServer.get("cpu_cores") or 1) * 2)
-        return max(1, min((tamano + tamano_particion - 1) // tamano_particion, limite))
+        tamano = self.tamCapa(capa)/1024/1024
+        particiones = int(tamano/128)
+        tam_part = tamano/particiones
+        particion=dict(_particiones=particiones,tamParticion=tam_part,tamanoFile=tamano)
+        print(particion)
+        return particion
+        
 
-    def log(self,txt):
-        a = open("depurar.log","a+")
-        a.write(f"{fecha()} - {self.tarea_id} - {txt}\n")
-        a.close()
     def capaVali(self):
-        self.particiones = self._particiones_por_tamano()*4
         print(self.particiones)
-        _capa=dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",gather_spatial_partitions=False,columns=self.campos).repartition(npartitions=self.particiones)
-        self.log(f"Se cargo la capa {self.capa}")
-        return _capa.spatial_shuffle(by="hilbert",npartitions=self.particiones)
+        _capa=dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",gather_spatial_partitions=False,columns=self.campos).repartition(npartitions=self.particiones.get("_particiones",8))
+        log(f"Se cargo la capa {self.capa}")
+        return _capa
     def getCapaAux(self,_aux,campos=["geometry"]):
-        _capaAux=dgeo.read_parquet(_aux,gather_spatial_partitions=False,columns=campos).repartition(npartitions=self.particiones)
-        return _capaAux.spatial_shuffle(by="hilbert",npartitions=self.particiones)
-    def get_capa(self):
-        return self.__capa
+        _capaAux=dgeo.read_parquet(_aux,gather_spatial_partitions=False,columns=campos).repartition(npartitions=self.particiones.get("_particiones",8))
+        return _capaAux.spatial_shuffle(by="hilbert")
+    def get_capa(self,spatial=False):
+        return self.__capa.spatial_shuffle(by="hilbert",npartitions=self.particiones) if spatial else self.__capa
 
     def _iterar_lotes_geoparquet(self, ruta, batch_size=2000):
         import pyarrow.dataset as parquet_dataset
-
         dataset = parquet_dataset.dataset(ruta, format="parquet")
         offset = 0
         for lote in dataset.to_batches(batch_size=batch_size):
@@ -86,10 +79,20 @@ class Topo:
             offset += len(capa)
             yield capa
 
-    def noSeparado(self,k):
-        self.log(f"Si la capa {self.capa.upper()} se {self.reglas[k].get('funcion').split('(')[0]} con las capas  {self.reglas[k].get('capas',None)}, usando una tolerancia de {self.reglas[k].get('tolerancia')} con las siguientes excepciones {self.reglas[k].get('excepciones')}")
-    def fueraDe(self,k):
-        capaVali = self.get_capa()
+    def no_separado(self,k):
+        log(f" | {self.capa.upper()} | Si dos o mas elementos de esta capa esta juntos")
+        capaVali = self.gete_capa()
+        buffer = capaVali.buffer(1)
+        buffer = geo.GeoDataFrame(geometry=buffer, crs= capaVali.crs)
+        d_buff = dgeo.from_geopandas(buffer,npartitions=self.particiones.get("_particiones",8)).spatial_shuffle(by="hilbert")
+        juntos = dgeo.sjoin(capaVali,d_buff,how="inner",predicate="")
+
+
+
+    def fuera_de(self,k):
+        log(f"| {k} | Inicia reglas. Creando indie espacial...")
+        capaVali = self.get_capa(True)
+        log(f"| {k} | FIN de Spatial shuffle")
         ini=t()
         capas = self.reglas[k]['capas']
         array_dentro,capas_faltantes=[],[]
@@ -110,20 +113,20 @@ class Topo:
             afuera = capaVali[~capaVali.index.isin(lista_dentro)]
             afuera.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
             self.errores[k] = dict(cantidad=len(afuera),tiempo=f"{round(t()-ini,2)} segundos",capas_faltantes=capas_faltantes)
-            self.log(f"Regla Topologica 'Fuera de' se valido satisfactoriamente")
+            log(f"Regla Topologica 'Fuera de' se valido satisfactoriamente")
             del capaVali, dentro, afuera,capas, array_dentro
         except Exception as e:            
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
-            self.log(e)
+            log(e)
             print(e)
         finally:
-            self.log("Finalizo Fuera de")
+            log("Finalizo Fuera de")
 
     def nodos_colgantes(self,k):
         ini=t()
         capaVali = self.get_capa()
         tol = self.reglas.get(k, {}).get('tolerancia', 0.0)
-        self.log(f"Obteniendo Dangles de la capa {self.capa.upper()} usando una tolerancia de {tol}")
+        log(f"Obteniendo Dangles de la capa {self.capa.upper()} usando una tolerancia de {tol}")
 
         # Recorremos cada geometría de la capa y tomamos los extremos de cada tramo
         puntos = []
@@ -162,7 +165,7 @@ class Topo:
         ini=t()
         capa = self.get_capa()
         dangles=self.nodos_colgantes("dangles")
-        d_dangles = dgeo.from_geopandas(dangles)
+        d_dangles = dgeo.from_geopandas(dangles).repartition(npartitions=self.particiones)
         d_dangles_ord = d_dangles.spatial_shuffle(by="hilbert",npartitions=self.particiones)
         if self.reglas[k].get("tolerancia", 0) > 0:
             buffer = capa.buffer(self.reglas[k].get("tolerancia", 0))
@@ -183,7 +186,7 @@ class Topo:
         return resultado
 
     def sobreponerse(self,k):
-        self.log(f"Si la capa {self.capa.upper()} tiene uno o mas o mas elementos de la misma capa sobrepuestos entre ellos -  {k} ")
+        log(f"Si la capa {self.capa.upper()} tiene uno o mas o mas elementos de la misma capa sobrepuestos entre ellos -  {k} ")
         ini = t()
         datos = self.get_capa()
 
@@ -230,7 +233,7 @@ class Topo:
         if cantidad > 0:
             resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
             #resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg", layer=k, driver="GPKG")
-        self.log(f"Se encontraron {cantidad} geometrías de {self.capa.upper()} sobrepuestas entre sí.")
+        log(f"Se encontraron {cantidad} geometrías de {self.capa.upper()} sobrepuestas entre sí.")
         self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
         
     def sobreponerse_mismo(self,k):
@@ -256,10 +259,10 @@ class Topo:
                 cantidad = 0
             print(f" {cantidad} elementos autointersecados.")
             self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
-            self.log(f"Regla Topologica {k} se valido satisfactoriamente")
+            log(f"Regla Topologica {k} se valido satisfactoriamente")
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
-            self.log(e)
+            log(e)
             print(e)
         
     def intersecar_mismo(self,k):
@@ -284,10 +287,10 @@ class Topo:
             else:
                 cantidad = 0
             self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
-            self.log(f"Regla Topologica {k} se valido satisfactoriamente")
+            log(f"Regla Topologica {k} se valido satisfactoriamente")
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
-            self.log(e)
+            log(e)
             print(e)
 
     def intersecar_con(self,k):
@@ -329,10 +332,10 @@ class Topo:
             else:
                 cantidad = 0
             self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
-            self.log(f"Regla Topologica {k} se valido satisfactoriamente")
+            log(f"Regla Topologica {k} se valido satisfactoriamente")
         except Exception as e:
             self.errores[k] = dict(status="error", cantidad=0, descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
-            self.log(e)
+            log(e)
             print(e)
 
     def multiparte(self,k):
@@ -344,12 +347,12 @@ class Topo:
             resultado = capaVali.loc[multiparte]
             if not resultado.empty:
                 resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
-            self.log(f"Si la capa {self.capa.upper()} tiene algun elemento que sea {k}. Se encontraron {len(multiparte)} geometrías multiparte.")
+            log(f"Si la capa {self.capa.upper()} tiene algun elemento que sea {k}. Se encontraron {len(multiparte)} geometrías multiparte.")
             self.errores[k] = dict(cantidad=len(multiparte), tiempo=f"{round(t()-ini,2)} segundos")
             del multiparte,resultado
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
-            self.log(e)
+            log(e)
             print(e)
         
     def sobreponerse_con(self,k):
@@ -396,10 +399,10 @@ class Topo:
             else:
                 cantidad = 0
             self.errores[k] = dict(cantidad=cantidad, tiempo=f"{round(t()-ini,2)} segundos")
-            self.log(f"Regla Topologica {k} se valido satisfactoriamente")
+            log(f"Regla Topologica {k} se valido satisfactoriamente")
         except Exception as e:
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
-            self.log(e)
+            log(e)
             print(e)
  
     def extremos_no_conectan(self,k):
@@ -447,7 +450,7 @@ class Topo:
 
     def menor_tolerancia_cluster(self,k):
         ini=t()
-        self.log(f"Si la capa {self.capa.upper()} tiene algun elemento que sea menor a la tolerancia {self.reglas[k].get('tolerancia')}")
+        log(f"Si la capa {self.capa.upper()} tiene algun elemento que sea menor a la tolerancia {self.reglas[k].get('tolerancia')}")
         _capa=self.get_capa()
         _capa["largo"]=_capa.geometry.length
         resultado =_capa[_capa["largo"] < self.reglas[k].get('tolerancia', 0.0)]
@@ -460,17 +463,31 @@ class Topo:
 
 
 
+
+class salida(Topo):
+    def fecha(self):
+        import datetime as dt   
+        mes = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]
+        t = dt.datetime.today()
+        d = str(t)[5:-5]
+        return f"| {d[3:5]} de {mes[int(d[0:2])-1] } {d[6:]} |"
+
+    def log(self,txt):
+        a = open("depurar.log","a+")
+        a.write(f"{fecha()} | {self.tarea_id} - {txt}\n")
+        a.close()
+
     
     
 
 from pathlib import Path
 class operacionesGeometricas:
     def __init__(self,**datos):
-        self.source = Path(datos["source"])
+        self.source = Path(datos.get("source",""))
         self.layer = datos.get("layer","")
         self.crs = datos.get("crs","EPSG:6372")
-        self.metodo = datos["metodo"]
-        self.dirOut = Path(datos.get("dirOut","C:/"))
+        self.metodo = datos.get("metodo","")
+        self.dirOut = Path(datos.get("dirOut",""))
         getattr(self,self.metodo)()
    
     def convertir2parquet(self):
@@ -494,10 +511,10 @@ class operacionesGeometricas:
     def unir_particiones(self):
         import pyarrow.dataset as ds
         import pyarrow.parquet as pq
-        print(self.dirOut)
-        dataset = ds.dataset(str(self.dirOut),format="parquet",partitioning="hive")
+        folder = self.dirOut
+        dataset = ds.dataset(str(folder),format="parquet",partitioning="hive")
         scanner= dataset.scanner(batch_size=50_000)
-        with pq.ParquetWriter(str(self.dirOut.parent)+"\\"+self.dirOut.stem+".parquet",schema=dataset.schema,compression="zstd",compression_level=3) as writer:
+        with pq.ParquetWriter(str(folder.parent)+"\\"+folder.stem+".parquet",schema=dataset.schema,compression="zstd",compression_level=3) as writer:
             for batch in scanner.to_batches():
                 writer.write_batch(batch)
         print("Unión completada con exito")

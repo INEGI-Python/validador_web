@@ -72,8 +72,8 @@
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -84,14 +84,14 @@
   },
   "aparato_volcanico_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -119,8 +119,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -152,8 +152,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -180,8 +180,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -204,8 +204,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -229,8 +229,8 @@
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -253,15 +253,15 @@
   },
   "aerodromo_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -316,8 +316,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -379,8 +379,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -390,14 +390,14 @@
   },
   "funicular_teleferico_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -504,8 +504,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -532,8 +532,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -550,14 +550,14 @@
   },
   "pozo_de_agua_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -573,8 +573,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -623,8 +623,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -696,8 +696,8 @@
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -724,8 +724,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -742,14 +742,14 @@
   },
   "cenote_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -759,14 +759,14 @@
   },
   "estacion_gravimetrica_eg_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -790,14 +790,14 @@
   },
   "estacion_horizontal_pasiva_ehp_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -821,14 +821,14 @@
   },
   "estacion_vertical_o_banco_de_nivel_ev_o_bn_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -889,8 +889,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -967,8 +967,8 @@
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -989,14 +989,14 @@
   },
   "banco_de_material_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1006,14 +1006,14 @@
   },
   "mina_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1023,14 +1023,14 @@
   },
   "manantial_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1040,14 +1040,14 @@
   },
   "plaza_de_cobro_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1096,8 +1096,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1181,8 +1181,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1226,8 +1226,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1247,14 +1247,14 @@
   },
   "elemento_insular_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1316,8 +1316,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1402,8 +1402,8 @@
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1443,14 +1443,14 @@
   },
   "sitio_de_disposicion_final_de_residuos_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1466,8 +1466,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1488,14 +1488,14 @@
   },
   "aeropuerto_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1527,8 +1527,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1548,14 +1548,14 @@
   },
   "cementerio_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1568,14 +1568,14 @@
   },
   "palacio_de_gobierno_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1603,8 +1603,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1624,14 +1624,14 @@
   },
   "escuela_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1662,8 +1662,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1683,14 +1683,14 @@
   },
   "area_publica_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1703,14 +1703,14 @@
   },
   "estacion_de_abastecimiento_de_combustible_y_energia_alternativa_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1731,8 +1731,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1749,14 +1749,14 @@
   },
   "estacion_de_ferrocarril_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1773,8 +1773,8 @@
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1797,15 +1797,15 @@
   },
   "aduana_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1820,8 +1820,8 @@
   },
   "sismo_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -1829,8 +1829,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1843,14 +1843,14 @@
   },
   "sitio_de_interes_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1869,8 +1869,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1890,14 +1890,14 @@
   },
   "localidad_geoestadistica_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1925,8 +1925,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -1976,8 +1976,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2031,8 +2031,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2069,8 +2069,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2112,8 +2112,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2149,8 +2149,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2196,8 +2196,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2214,14 +2214,14 @@
   },
   "estero_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2255,8 +2255,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2305,8 +2305,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2323,14 +2323,14 @@
   },
   "laguna_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2358,8 +2358,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2376,14 +2376,14 @@
   },
   "marisma_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2416,8 +2416,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2440,8 +2440,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2495,8 +2495,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2509,8 +2509,8 @@
   },
   "instalacion_portuaria_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -2518,8 +2518,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2532,14 +2532,14 @@
   },
   "pozo_de_combustible_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2561,8 +2561,8 @@
   },
   "pista_de_aviacion_a": {
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2628,8 +2628,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2710,8 +2710,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2730,14 +2730,14 @@
   },
   "presa_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2756,8 +2756,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2774,14 +2774,14 @@
   },
   "rasgo_arqueologico_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2820,8 +2820,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2838,14 +2838,14 @@
   },
   "salina_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2874,8 +2874,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2896,14 +2896,14 @@
   },
   "instalacion_de_entretenimiento_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2942,8 +2942,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -2964,14 +2964,14 @@
   },
   "instalacion_deportiva_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3000,8 +3000,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3018,14 +3018,14 @@
   },
   "zona_arenosa_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3092,8 +3092,8 @@
       "enabled": false
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3182,8 +3182,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3244,8 +3244,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3268,8 +3268,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3279,14 +3279,14 @@
   },
   "planta_de_potabilizacion_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3302,8 +3302,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3313,8 +3313,8 @@
   },
   "planta_de_tratamiento_de_agua_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -3322,8 +3322,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3333,22 +3333,22 @@
   },
   "jale_o_terrero_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de"
     }
   },
   "punto_de_descarga_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -3356,8 +3356,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3387,8 +3387,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3424,8 +3424,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3443,14 +3443,14 @@
   },
   "caserio_disperso_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3465,14 +3465,14 @@
   },
   "colapso_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3483,14 +3483,14 @@
   },
   "corriente_que_desaparece_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3534,8 +3534,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3576,8 +3576,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3669,8 +3669,8 @@
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3757,8 +3757,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3775,14 +3775,14 @@
   },
   "edificacion_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3792,14 +3792,14 @@
   },
   "emisor_de_senales_para_navegacion_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3869,8 +3869,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3913,14 +3913,14 @@
   },
   "entrada_a_cavidad_subterranea_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -3984,22 +3984,22 @@
   },
   "erosion_costera_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     }
   },
   "estacion_de_telecomunicacion_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4009,14 +4009,14 @@
   },
   "estacion_de_transferencia_de_residuos_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4026,14 +4026,14 @@
   },
   "estacion_gravimetrica_absoluta_ega_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4043,14 +4043,14 @@
   },
   "estructura_elevada_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4090,8 +4090,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4108,8 +4108,8 @@
   },
   "fosil_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -4117,8 +4117,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4145,8 +4145,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4163,14 +4163,14 @@
   },
   "instalacion_de_bombeo_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4202,8 +4202,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4226,8 +4226,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4244,14 +4244,14 @@
   },
   "inundacion_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4316,8 +4316,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4365,8 +4365,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4394,14 +4394,14 @@
   },
   "mojonera_internacional_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4420,14 +4420,14 @@
   },
   "movimiento_en_masa_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4496,8 +4496,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4559,8 +4559,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4577,14 +4577,14 @@
   },
   "forma_del_relieve_submarino_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4601,14 +4601,14 @@
   },
   "referencia_de_domicilio_geografico_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4636,8 +4636,8 @@
   },
   "obra_de_toma_para_la_captacion_de_agua_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -4645,8 +4645,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4680,8 +4680,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4747,8 +4747,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4785,8 +4785,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4807,14 +4807,14 @@
   },
   "planta_de_tratamiento_de_residuos_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4830,8 +4830,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4848,14 +4848,14 @@
   },
   "planta_generadora_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4940,14 +4940,14 @@
   },
   "poste_de_referencia_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4973,8 +4973,8 @@
   },
   "prestador_de_servicio_de_agua_potable_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -4982,8 +4982,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -4993,14 +4993,14 @@
   },
   "prestador_de_servicio_de_recoleccion_de_residuos_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5035,8 +5035,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5063,14 +5063,14 @@
   },
   "punto_acotado_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5099,8 +5099,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5121,14 +5121,14 @@
   },
   "instalacion_recreativa_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5142,14 +5142,14 @@
   },
   "punto_de_drenaje_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5183,14 +5183,14 @@
   },
   "puntos_para_fines_especiales_pfe_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5232,8 +5232,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5260,8 +5260,8 @@
   },
   "roca_ignea_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -5269,8 +5269,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5283,8 +5283,8 @@
   },
   "roca_metamorfica_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -5292,8 +5292,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5303,8 +5303,8 @@
   },
   "roca_sedimentaria_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -5312,8 +5312,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5329,8 +5329,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5359,8 +5359,8 @@
       "descripcion": "No debe tener huecos"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5409,8 +5409,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5427,14 +5427,14 @@
   },
   "sistema_hidrobiologico_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5464,8 +5464,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5502,8 +5502,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5520,14 +5520,14 @@
   },
   "sitio_con_actividad_forestal_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5537,14 +5537,14 @@
   },
   "sitio_con_actividad_pecuaria_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5554,14 +5554,14 @@
   },
   "sitio_con_cultivo_agricola_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5571,14 +5571,14 @@
   },
   "sitio_con_especies_vegetales_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5588,14 +5588,14 @@
   },
   "sitio_con_importancia_ecologica_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5605,14 +5605,14 @@
   },
   "sitio_con_otra_actividad_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5622,8 +5622,8 @@
   },
   "sitio_de_informacion_edafologica_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -5631,8 +5631,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5650,8 +5650,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5668,14 +5668,14 @@
   },
   "subestacion_electrica_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5700,8 +5700,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5769,8 +5769,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5780,14 +5780,14 @@
   },
   "subsidencia_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5821,8 +5821,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5843,14 +5843,14 @@
   },
   "tanque_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5956,8 +5956,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -5985,14 +5985,14 @@
   },
   "union_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6022,14 +6022,14 @@
   },
   "vado_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6127,8 +6127,8 @@
   },
   "limite_maritimo_internacional_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "excepciones": [
@@ -6170,8 +6170,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6242,8 +6242,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6289,8 +6289,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6362,8 +6362,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6384,14 +6384,14 @@
   },
   "terminal_aerea_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6423,8 +6423,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6456,8 +6456,8 @@
   },
   "bajo_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     }
@@ -6521,8 +6521,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6594,8 +6594,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6696,8 +6696,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6708,14 +6708,14 @@
   },
   "cascada_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6739,15 +6739,15 @@
   },
   "acantilado_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado",
       "enabled": true
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6758,14 +6758,14 @@
   },
   "barra_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6775,14 +6775,14 @@
   },
   "barranca_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6792,14 +6792,14 @@
   },
   "cabo_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6809,14 +6809,14 @@
   },
   "canon_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6826,14 +6826,14 @@
   },
   "cerro_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6843,14 +6843,14 @@
   },
   "monte_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6860,14 +6860,14 @@
   },
   "manglar_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6877,14 +6877,14 @@
   },
   "montana_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6894,14 +6894,14 @@
   },
   "volcan_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6948,8 +6948,8 @@
       "tolerancia": 0.001
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -6959,14 +6959,14 @@
   },
   "puente_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7034,8 +7034,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RL2A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7069,14 +7069,14 @@
   },
   "tunel_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7118,8 +7118,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7139,14 +7139,14 @@
   },
   "templo_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7186,8 +7186,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7208,14 +7208,14 @@
   },
   "monumento_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7229,14 +7229,14 @@
   },
   "area_de_referencia_natural_y_cultural_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7251,14 +7251,14 @@
   },
   "forma_litoral_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7271,14 +7271,14 @@
   },
   "rapido_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7308,14 +7308,14 @@
   },
   "rasgo_orografico_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7346,8 +7346,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7367,14 +7367,14 @@
   },
   "servicio_medico_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7387,14 +7387,14 @@
   },
   "mercado_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7430,8 +7430,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7448,14 +7448,14 @@
   },
   "centro_de_abastos_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7471,8 +7471,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7493,14 +7493,14 @@
   },
   "central_de_autobuses_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7520,8 +7520,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7542,14 +7542,14 @@
   },
   "centro_de_investigacion_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7569,8 +7569,8 @@
       "descripcion": "No debe sobreponerse"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7587,14 +7587,14 @@
   },
   "reclusorio_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7630,8 +7630,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7652,14 +7652,14 @@
   },
   "observatorio_astronomico_p": {
     "No_Separado": {
-      "funcion": "topo.noSeparado('No_Separado')",
-      "metodo": "noSeparado",
+      "funcion": "topo.no_separado('No_Separado')",
+      "metodo": "no_separado",
       "codigo_regla": "RP01",
       "descripcion": "Debe estar separado"
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RP1A",
       "descripcion": "Debe estar dentro de",
       "capas": [
@@ -7693,8 +7693,8 @@
       ]
     },
     "Fuera_De": {
-      "funcion": "topo.fueraDe('Fuera_De')",
-      "metodo": "fueraDe",
+      "funcion": "topo.fuera_de('Fuera_De')",
+      "metodo": "fuera_de",
       "codigo_regla": "RA4A",
       "descripcion": "Debe estar dentro de",
       "capas": [

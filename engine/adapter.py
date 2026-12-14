@@ -84,7 +84,7 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
 
     # Tu motor concatena ruta + capa + '.parquet', por eso conservamos '/' final.
     route = str(folder.resolve()) + "/"
-    topo = Topo(route, layer_name, rules, tarea_id=tarea_id)
+    topo = Topo(route, layer_name, rules, tarea_id=tarea_id,campos=None)
     execution_errors = []
     execution_errors =[e for e in [_run_rule(topo=topo,_regla_name=r,_reglas=v) for r,v in  topo.reglas.items()] if e is not None]
     print(execution_errors)

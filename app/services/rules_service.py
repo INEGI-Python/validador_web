@@ -11,8 +11,8 @@ rules_path = Path("instance/reglasTopologicas.json")
 
 
 RULE_METHODS = {
-    "noSeparado": "No_Separado",
-    "fueraDe": "Fuera_De",
+    "no_separado": "No_Separado",
+    "fuera_de": "Fuera_De",
     "pseudonodos": "Pseudonodos",
     "sobreponerse": "Sobreponerse",
     "sobreponerse_mismo": "Sobreponerse_Mismo",
@@ -23,7 +23,7 @@ RULE_METHODS = {
     "intersecar_con":"Intersecar_Con",
     "menor_tolerancia_cluster":"Menor_Tolerancia_Cluster"
 }
-METHODS_REQUIRING_LAYERS = {"fueraDe", "sobreponerse_con", "extremos_no_conectan","intersecar_con"}
+METHODS_REQUIRING_LAYERS = {"fuera_de", "sobreponerse_con", "extremos_no_conectan","intersecar_con"}
 NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")
 
 

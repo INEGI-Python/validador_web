@@ -1,7 +1,7 @@
 from threading import Thread
 from app import create_app
 import tkinter
-import webbrowser
+from engine.topologias import fecha,log
 from werkzeug.serving import make_server
 import os
 import subprocess
@@ -14,9 +14,16 @@ def main():
     port = 5000
     chrome=["start","Chrome","--app",f"--app=http://{host}:{port}","--user-data-dir=%TEMP%","--window-size=1250,950"]
     edge=["start","msedge","--app",f"--app=http://{host}:{port}","--user-data-dir=%TEMP%","--window-size=1250,950"]
-    server = make_server(host, port, app)
-    server_thread = Thread(target=server.serve_forever, daemon=True)
-    server_thread.start()
+    
+    try:
+        server = make_server(host, port, app)
+        server_thread = Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+    except Exception as e:
+        log(f"Ocurrio un error al intentar levantar el servidor web: {e} ")
+        stop_server()
+        exit(code=500)
+
     print(f"Servidor ejecutandose en http://{host}:{port}")
 
     window = tkinter.Tk()
