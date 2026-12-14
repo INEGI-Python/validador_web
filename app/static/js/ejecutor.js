@@ -58,7 +58,8 @@
                     if (detenido) return;
                     detenido = true;
                     limpiar();
-                    if (error) reject(error);
+                    if (error) {reject(error);
+                    $but.html("ERROR MORTAL")}
                     else resolve(resultado);
                 };
 
@@ -94,7 +95,10 @@
                         if (estado === "completada" || estado === "completado" || estado === "completed" || estado === "success") {
                             finalizar(null, tarea.resultado !== undefined ? tarea.resultado : tarea);
                         } else if (estado === "fallida" || estado === "fallido" || estado === "failed" || estado === "error") {
-                            finalizar("La tarea terminó con error")
+
+
+                         finalizar(tarea.error, tarea.resultado !== undefined ? tarea.resultado : tarea);
+
                         }
                     } catch (error) {
                         if (opciones.reintentarErrores === true) {

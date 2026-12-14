@@ -7,7 +7,7 @@ from  concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import uuid
 from engine.topologias import operacionesGeometricas as og
-
+import traceback
 from app.services.geospatial import (
     convert_geopackage_layer_to_parquet,
     list_geopackage_layers,
@@ -193,10 +193,14 @@ def validate(tarea_id:str,data):
             tareas[tarea_id]["mensaje"] = "Proceso Terminado con éxito"
             tareas[tarea_id]["resultado"] = result
     except ValueError as exc:
+        detalle = traceback.format_exc()
+        print("Error durante la validación")
         with tareas_bloqueada:
             tareas[tarea_id]["estado"]= "Fallido"
             tareas[tarea_id]["mensaje"]="Ocurrio un error "
             tareas[tarea_id]["error"] = str(exc)
+            tareas[tarea_id]["tipo_error"] = type(exc).__name__
+            tareas[tarea_id]["traceback"] = detalle
     except Exception as exc:
         with tareas_bloqueada:
             tareas[tarea_id]["estado"]= "Fallido"

@@ -1,3 +1,7 @@
-cd /d E:\Documents\CODIGO_FUENTE\INEGI\Topografica2026\validador_web
-code .
-".venv/Scripts/activate"
+color 2
+cd  /d %vali%
+start "Server-Validador Topologico" code .
+color 4
+%env%
+
+

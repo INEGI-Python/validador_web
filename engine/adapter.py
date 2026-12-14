@@ -86,12 +86,6 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
     route = str(folder.resolve()) + "/"
     topo = Topo(route, layer_name, rules, tarea_id=tarea_id)
     execution_errors = []
-    
-    #nucleos = int(cpu_count()/2) 
-    #print(nucleos)
-    #with Pool(nucleos) as pool:
-        #execution_errors = pool.map(_run_rule,array_reglas)
-   
     execution_errors =[e for e in [_run_rule(topo=topo,_regla_name=r,_reglas=v) for r,v in  topo.reglas.items()] if e is not None]
     print(execution_errors)
     app.routes.api.actualizar_tarea(tarea_id, f"{layer_name} - Validación completada", "completada")

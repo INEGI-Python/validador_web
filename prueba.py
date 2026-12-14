@@ -55,3 +55,22 @@ def validarCLABE(CLABE):
     digito_calculado = (10 - (suma % 10)) % 10
 
     return digito_calculado == int(clabe[-1])
+
+
+def grupos():
+	import pyarrow.parquet as pq
+	pf = pq.ParquetFile("E:/Documents/CODIGO_FUENTE/INEGI/Topografica2026/DATOS/CNIT/camino_l.parquet")
+	print("Row groups:", pf.metadata.num_row_groups)
+	print("Filas:", pf.metadata.num_rows)
+
+
+def checaCPU():
+	import os
+	import psutil
+
+	ram_gb = psutil.virtual_memory().total / (1024**3)
+	ram_disp_gb = psutil.virtual_memory().available / (1024**3)
+	cpu_cores = os.cpu_count()
+
+	print(f"RAM total: {ram_gb:.1f} GB | RAM disponible: {ram_disp_gb:.1f} GB")
+	print(f"Núcleos CPU: {cpu_cores}")

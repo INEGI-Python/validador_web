@@ -140,7 +140,7 @@ function setFiles(res) {
     $vali.removeAttr("disabled")
     $vali.on('click',async e=>{ 
         $vali.html('<i class="fa-solid fa-spinner fa-spin-pulse fa-3x"></i>')
-        $vali.attr("disabled")
+        $vali.attr("disabled","true")
         $status.removeClass("hidden")
         $status.html('<strong>Validando…</strong><p>El motor está cargando las capas y ejecutando sus reglas topológicas.</p>')
         
@@ -149,6 +149,7 @@ function setFiles(res) {
     
             let ejecutor=new EjecutorTareas({iniciarUrl:"/api/comenzar_tarea",estadoUrl:"/api/estado_trabajos/{id}",intervalo:3000,timeout:0})
             let payload = await ejecutor.iniciarYEsperar({layers:res.ruta,reglas:rules,accion:"validate"},{$stat:$status,$but:$vali})    
+            
             $vali.removeAttr("disabled")
             $vali.html("Comenzar Validaciones Topológicas") 
             payload.map(render)

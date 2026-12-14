@@ -6,8 +6,8 @@ import dask.dataframe as  dd
 from shapely.geometry import Point
 from time import time as t
 from pathlib import Path
-import sys
-import re
+import sys,os
+import psutil
 
 
 
@@ -26,29 +26,54 @@ def fecha():
 
 
 
-
-
 class Topo:
-    def __init__(self,ruta,capa,reglas,tarea_id=None,campos=None):
+    def __init__(self,ruta,capa,reglas,tarea_id=None,campos=["geometry"]):
         self.ruta = ruta
         self.capa = capa
         self.reglas = reglas
+        self.campos = campos
         self.tarea_id = tarea_id
-        self.capaVali = None
         self.errores = {}
-        self.cargarDatos(campos)
+        self.cpuServer = self.checaCPU()
+        self.particiones = None
+        self.__capa = self.capaVali()
 
-        
+    def checaCPU(self):
+        ram_gb = psutil.virtual_memory().total / (1024**3)
+        ram_disp_gb = psutil.virtual_memory().available / (1024**3)
+        cpu_cores = os.cpu_count()
+        return dict(ram_gb=ram_gb,ram_disp_gb=ram_disp_gb,cpu_cores=cpu_cores)
+    
+    def tamCapa(self, capa=None):
+        """Devuelve el tamaño en bytes del geoparquet sin cargar sus datos."""
+        archivo = Path(self.ruta) / f"{capa or self.capa}.parquet"
+        if archivo.is_file():
+            return archivo.stat().st_size
+        return sum(p.stat().st_size for p in archivo.rglob("*") if p.is_file()) if archivo.is_dir() else 0
+
+    def _particiones_por_tamano(self, capa=None):
+        # Apunta a particiones de hasta 128 MiB y evita exceder dos por núcleo.
+        tamano = self.tamCapa(capa)
+        tamano_particion = 128 * 1024**2
+        limite = max(1, (self.cpuServer.get("cpu_cores") or 1) * 2)
+        return max(1, min((tamano + tamano_particion - 1) // tamano_particion, limite))
+
     def log(self,txt):
         a = open("depurar.log","a+")
         a.write(f"{fecha()} - {self.tarea_id} - {txt}\n")
         a.close()
-    def cargarDatos(self,campos=None):
-        self.capaVali = dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",npartitions=4,columns=campos)
+    def capaVali(self):
+        self.particiones = self._particiones_por_tamano()*4
+        print(self.particiones)
+        _capa=dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",gather_spatial_partitions=False,columns=self.campos).repartition(npartitions=self.particiones)
         self.log(f"Se cargo la capa {self.capa}")
-    def getCapa(self,spatial=False):
-        return self.capaVali.spatial_shuffle(by="hilbert") if spatial else self.capaVali.copy()
-        #return capa.spatial_shuffle(by="hilbert",)
+        return _capa.spatial_shuffle(by="hilbert",npartitions=self.particiones)
+    def getCapaAux(self,_aux,campos=["geometry"]):
+        _capaAux=dgeo.read_parquet(_aux,gather_spatial_partitions=False,columns=campos).repartition(npartitions=self.particiones)
+        return _capaAux.spatial_shuffle(by="hilbert",npartitions=self.particiones)
+    def get_capa(self):
+        return self.__capa
+
     def _iterar_lotes_geoparquet(self, ruta, batch_size=2000):
         import pyarrow.dataset as parquet_dataset
 
@@ -64,46 +89,45 @@ class Topo:
     def noSeparado(self,k):
         self.log(f"Si la capa {self.capa.upper()} se {self.reglas[k].get('funcion').split('(')[0]} con las capas  {self.reglas[k].get('capas',None)}, usando una tolerancia de {self.reglas[k].get('tolerancia')} con las siguientes excepciones {self.reglas[k].get('excepciones')}")
     def fueraDe(self,k):
+        capaVali = self.get_capa()
         ini=t()
         capas = self.reglas[k]['capas']
         array_dentro,capas_faltantes=[],[]
         for  c in capas:
             _capa = Path(self.ruta).joinpath(f"{c}.parquet")
-            if c=="poligono_nacional_a" or _capa.is_file():
-                ddf = dgeo.read_parquet(NATIONAL_POLYGON if c=="poligono_nacional_a" else f"{self.ruta}{c}.parquet",columns=['geometry']).compute()
-                if self.capaVali.crs != ddf.crs: ddf = ddf.to_crs(self.capaVali.crs)
-                dentro = dgeo.sjoin(self.capaVali,ddf,  how="inner", predicate="within")
+            _aux = NATIONAL_POLYGON if c=="poligono_nacional_a" else _capa
+            if _aux.exists():
+                ddf = self.getCapaAux(_aux,['geoid','geometry'])
+                if capaVali.crs != ddf.crs: ddf = ddf.to_crs(capaVali.crs)
+                dentro = dgeo.sjoin(capaVali,ddf, how="inner", predicate="within")
                 print(dentro)
-                dentro["dentro"]=c
                 array_dentro.append(dentro)
             else:
                 capas_faltantes.append(_capa)
         dentro = array_dentro[0] if len(array_dentro)==1 else pan.concat(array_dentro,ignore_index=True)
         lista_dentro = list(dentro.index)
         try:
-            capaVali = self.capaVali.compute()
-            #print(capaVali)
             afuera = capaVali[~capaVali.index.isin(lista_dentro)]
             afuera.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
             self.errores[k] = dict(cantidad=len(afuera),tiempo=f"{round(t()-ini,2)} segundos",capas_faltantes=capas_faltantes)
             self.log(f"Regla Topologica 'Fuera de' se valido satisfactoriamente")
-            del capaVali, ddf, dentro, afuera
+            del capaVali, dentro, afuera,capas, array_dentro
         except Exception as e:            
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
             self.log(e)
             print(e)
         finally:
-            print("Finalizo Fuera de")
+            self.log("Finalizo Fuera de")
 
     def nodos_colgantes(self,k):
         ini=t()
-        capaValidar = self.getCapa(True)
+        capaVali = self.get_capa()
         tol = self.reglas.get(k, {}).get('tolerancia', 0.0)
         self.log(f"Obteniendo Dangles de la capa {self.capa.upper()} usando una tolerancia de {tol}")
 
         # Recorremos cada geometría de la capa y tomamos los extremos de cada tramo
         puntos = []
-        for geom in capaValidar.geometry:
+        for geom in capaVali.geometry:
             if geom is None or geom.is_empty:
                 continue
 
@@ -128,7 +152,7 @@ class Topo:
             conteo[key] = conteo.get(key, 0) + 1
 
         dangles = [Point(x, y) for (x, y), n in conteo.items() if n == 1]
-        resultado=geo.GeoDataFrame(geometry=dangles, crs=capaValidar.crs)
+        resultado=geo.GeoDataFrame(geometry=dangles, crs=capaVali.crs)
         resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
         #resultado.to_file(f"{self.ruta}INCONSISTENCIAS_TOPOLOGICAS_{self.capa}.gpkg",layer=k,driver="GPKG")
         self.errores[k] = dict(cantidad=len(dangles),tiempo=f"{round(t()-ini,2)} segundos")
@@ -136,10 +160,10 @@ class Topo:
 
     def pseudonodos(self,k):
         ini=t()
-        capa = self.getCapa()
+        capa = self.get_capa()
         dangles=self.nodos_colgantes("dangles")
         d_dangles = dgeo.from_geopandas(dangles)
-        d_dangles_ord = d_dangles.spatial_shuffle(by="hilbert")
+        d_dangles_ord = d_dangles.spatial_shuffle(by="hilbert",npartitions=self.particiones)
         if self.reglas[k].get("tolerancia", 0) > 0:
             buffer = capa.buffer(self.reglas[k].get("tolerancia", 0))
             buffer = geo.GeoDataFrame(geometry=buffer, crs=capa.crs)
@@ -161,7 +185,7 @@ class Topo:
     def sobreponerse(self,k):
         self.log(f"Si la capa {self.capa.upper()} tiene uno o mas o mas elementos de la misma capa sobrepuestos entre ellos -  {k} ")
         ini = t()
-        datos = self.getCapa()
+        datos = self.get_capa()
 
         def agregar_identificador(particion, partition_info=None):
             particion = particion.copy()
@@ -183,6 +207,11 @@ class Topo:
         derecha = datos[["geometry", "_id_sobreponerse"]].rename(
             columns={"_id_sobreponerse": "_id_der"}
         )
+        izquierda = izquierda.repartition(npartitions=self.particiones)
+        derecha = derecha.repartition(npartitions=self.particiones)
+
+        izquierda.calculate_spatial_partitions()
+        derecha.calculate_spatial_partitions()
         pares = dgeo.sjoin(
             izquierda, derecha, how="inner", predicate="overlaps"
         )
@@ -263,6 +292,7 @@ class Topo:
 
     def intersecar_con(self,k):
         try:
+            capaVali=self.get_capa()
             ini = t()
             capas = self.reglas[k].get("capas", [])
             print(f"Si la capa {self.capa.upper()} interseca con alguna de las capas {capas}")
@@ -271,9 +301,9 @@ class Topo:
             array_interseca = []
             for c in capas:
                 ruta_capa_comparar = Path(self.ruta) / f"{c}.parquet"
-                df = geo.read_parquet(ruta_capa_comparar, columns=["geometry"])
-                if self.capaVali.crs != df.crs:
-                    df = df.to_crs(self.capaVali.crs)
+                df = self.getCapaAux(ruta_capa_comparar)
+                if capaVali.crs != df.crs:
+                    df = df.to_crs(capaVali.crs)
 
                 for capa_validar in self._iterar_lotes_geoparquet(
                     ruta_capa_validar
@@ -307,10 +337,11 @@ class Topo:
 
     def multiparte(self,k):
         try:
+            capaVali=self.get_capa()
             ini=t()
             from shapely import MultiLineString
-            multiparte = [v[0] for v in self.capaVali.iterrows() if isinstance(v[1].geometry,MultiLineString)]
-            resultado = self.capaVali.compute().loc[multiparte]
+            multiparte = [v[0] for v in capaVali.iterrows() if isinstance(v[1].geometry,MultiLineString)]
+            resultado = capaVali.loc[multiparte]
             if not resultado.empty:
                 resultado.to_parquet(f"{self.ruta}TOPOLOGIAS-{self.capa}-{k}.parquet")
             self.log(f"Si la capa {self.capa.upper()} tiene algun elemento que sea {k}. Se encontraron {len(multiparte)} geometrías multiparte.")
@@ -376,10 +407,10 @@ class Topo:
         ini = t()
         capas = self.reglas[k].get('capas', [])
         tolerancia = self.reglas[k].get('tolerancia', 0.0)
-
+        capaVali=self.get_capa()
         # Crear un punto por cada extremo de cada geometría lineal.
         extremos = []
-        for idx, geom in self.capaVali.geometry.items():
+        for idx, geom in capaVali.geometry.items():
             if geom is None or geom.is_empty:
                 continue
             partes = [geom] if geom.geom_type in ('LineString', 'LinearRing') else (
@@ -391,7 +422,7 @@ class Topo:
                 for coord in (coords[0], coords[-1]):
                     extremos.append({'origen': idx, 'geometry': Point(coord)})
 
-        puntos = geo.GeoDataFrame(extremos, geometry='geometry', crs=self.capaVali.crs)
+        puntos = geo.GeoDataFrame(extremos, geometry='geometry', crs=capaVali.crs)
         if tolerancia > 0 and not puntos.empty:
             puntos['geometry'] = puntos.geometry.buffer(tolerancia)
 
@@ -401,7 +432,7 @@ class Topo:
             for nombre_capa in capas:
                 comparacion = dgeo.read_parquet(
                     f"{self.ruta}{nombre_capa}.parquet", columns=['geometry']
-                ).to_crs(self.capaVali.crs)
+                ).to_crs(capaVali.crs)
                 unidos = dgeo.sjoin(
                     dgeo.from_geopandas(puntos), comparacion,
                     how='inner', predicate='intersects'
@@ -417,7 +448,7 @@ class Topo:
     def menor_tolerancia_cluster(self,k):
         ini=t()
         self.log(f"Si la capa {self.capa.upper()} tiene algun elemento que sea menor a la tolerancia {self.reglas[k].get('tolerancia')}")
-        _capa=self.getCapa()
+        _capa=self.get_capa()
         _capa["largo"]=_capa.geometry.length
         resultado =_capa[_capa["largo"] < self.reglas[k].get('tolerancia', 0.0)]
         if len(resultado.index)>0:
@@ -443,7 +474,6 @@ class operacionesGeometricas:
         getattr(self,self.metodo)()
    
     def convertir2parquet(self):
-        import duckdb
         try:
             ddf = dgeo.read_file(self.source,layer=self.layer,npartitions=32).to_crs(crs=self.crs) if self.source.suffix==".gpkg" else dgeo.read_file(self.source,npartitions=32).to_crs(crs=self.crs)
             #ddf6372 = ddf.to_crs(crs="EPSG:6372") if ddf.crs.to_string()!="EPSG:6372" else ddf
