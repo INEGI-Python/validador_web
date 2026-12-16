@@ -25,6 +25,11 @@ from app.services.rules_service import (
 
 api_bp = Blueprint("api", __name__)
 
+ejecutor = ThreadPoolExecutor(max_workers=1)
+tareas = {}
+tareas_bloqueada = Lock() 
+
+
 def _get_environ_names():
     environ_names = ("USERNAME", "USER")
     for name in environ_names:
@@ -160,9 +165,7 @@ def seleccionar_archivo(multi):
     return jsonify({"ok":True,"ruta":ruta})
 
 
-ejecutor = ThreadPoolExecutor(max_workers=1)
-tareas = {}
-tareas_bloqueada = Lock() 
+
 
 def actualizar_tarea(tarea_id, mensaje=None, estado=None,_regla=None,activa=None):
     with tareas_bloqueada:
@@ -265,7 +268,8 @@ def convert(tarea_id:str,datos):
 @api_bp.post("/comenzar_tarea")
 def comenzar_tarea():
     data=request.get_json(silent=True) or {}
-    tarea_id = str(uuid.uuid4())
+    os.environ["tarea_id"] = str(uuid.uuid4())
+    tarea_id = os.environ.get("tarea_id")
     with tareas_bloqueada:
         tareas[tarea_id]={
             "id":tarea_id,

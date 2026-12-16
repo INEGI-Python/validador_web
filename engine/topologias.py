@@ -8,14 +8,33 @@ from time import time as t
 from pathlib import Path
 import sys,os
 import psutil
+import datetime as dt   
+from dotenv import load_dotenv
+load_dotenv()
+from subprocess import run as cmd
+
+
+
 
 
 
 RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 NATIONAL_POLYGON = RESOURCE_ROOT / "engine" / "poligono_nacional_a.parquet"
 
+def fecha(t = dt.datetime.today()):
+    mes = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]
+    d = str(t)[5:-5]
+    return f"| {d[3:5]} de {mes[int(d[0:2])-1] } {d[6:]} |"
 
-       
+
+def log(txt,tipo=0):
+    a = open("depurar.log","a+")
+    if tipo == 1:
+        cmd(["color","4"],shell=True)
+    msg = f"{fecha()} | {os.environ.get("tarea_id")} - {txt}\n"
+    a.write(msg)
+    a.close()
+    cmd(["color","0"],shell=True)
 
 
 
@@ -81,7 +100,7 @@ class Topo:
 
     def no_separado(self,k):
         log(f" | {self.capa.upper()} | Si dos o mas elementos de esta capa esta juntos")
-        capaVali = self.gete_capa()
+        capaVali = self.get_capa()
         buffer = capaVali.buffer(1)
         buffer = geo.GeoDataFrame(geometry=buffer, crs= capaVali.crs)
         d_buff = dgeo.from_geopandas(buffer,npartitions=self.particiones.get("_particiones",8)).spatial_shuffle(by="hilbert")
@@ -463,19 +482,6 @@ class Topo:
 
 
 
-
-class salida(Topo):
-    def fecha(self):
-        import datetime as dt   
-        mes = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]
-        t = dt.datetime.today()
-        d = str(t)[5:-5]
-        return f"| {d[3:5]} de {mes[int(d[0:2])-1] } {d[6:]} |"
-
-    def log(self,txt):
-        a = open("depurar.log","a+")
-        a.write(f"{fecha()} | {self.tarea_id} - {txt}\n")
-        a.close()
 
     
     
