@@ -12,8 +12,8 @@ def main():
     path = os.path.dirname(os.path.abspath(__file__))
     host = "127.0.0.1"
     port = 5000
-    chrome=["start","Chrome","--app",f"--app=http://{host}:{port}","--user-data-dir=%TEMP%","--window-size=1250,950"]
-    edge=["start","msedge","--app",f"--app=http://{host}:{port}","--user-data-dir=%TEMP%","--window-size=1250,950"]
+    chrome=["start","Chrome","--app",f"--app=http://{host}:{port}","--user-data-dir=%TEMP%","--window-size=1250,1000"]
+    edge=["start","msedge","--app",f"--app=http://{host}:{port}","--user-data-dir=%TEMP%","--window-size=1250,1000"]
     
     try:
         server = make_server(host, port, app)

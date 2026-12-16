@@ -3,7 +3,7 @@ import ast
 from app.services.rules_service import RULE_METHODS, load_rules
 import app.routes.api
 from .topologias import Topo
-from multiprocessing import Pool,cpu_count
+#from multiprocessing import Pool,cpu_count
 
 def discover_parquet_layers(folder: Path):
     return sorted(p.stem for p in folder.glob("*.parquet"))
@@ -14,16 +14,17 @@ def _run_rule(**args):
     _capa = topo.capa
     _rule_name = args.get("_regla_name")
     _reglas = args.get("_reglas",{})
-    app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",None,_rule_name)
+    app.routes.apiactualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",None,_rule_name)
     try:
         method_name = _reglas.get("metodo")
         if method_name:
             if method_name not in RULE_METHODS:
                 print(f"Método topológico no permitido: {method_name}")
                 return dict(rule=_rule_name,message=f"Metodo Topologico no permitido {method_name}")
-            
+
+            print(f" INICIA REGLA {_rule_name} de la CAPA {_capa} USANDO EL METODO {method_name}")
             getattr(topo, method_name)(_rule_name)
-            app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",_rule_name)
+            app.routes.apiactualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",_rule_name)
             return None if len(topo.errores.get("capas_faltantes",[]))==0 else {"rule":_rule_name,"message":topo.errores.get("capas_faltantes")}
         
         expression = ast.parse(_reglas["funcion"], mode="eval").body
@@ -43,6 +44,7 @@ def _run_rule(**args):
         getattr(topo, expression.func.attr)(expression.args[0].value)
         return None
     except Exception as e:
+        app.routes.apierrorExcept(e)
         return {"rule":_rule_name, "message": str(e)}
 
 

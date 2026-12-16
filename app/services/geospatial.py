@@ -6,6 +6,8 @@ import zipfile
 from pathlib import Path
 
 import geopandas as geo
+import dask_geopandas as dgeo
+
 from pyproj import CRS
 from werkzeug.utils import secure_filename
 
@@ -13,6 +15,68 @@ from werkzeug.utils import secure_filename
 SOURCE_FORMATS = {".geojson", ".json", ".gpkg", ".parquet", ".shp"}
 SHAPEFILE_COMPONENTS = {".shp", ".shx", ".dbf", ".prj", ".cpg"}
 GEOPACKAGE_BATCH_SIZE = 10_000_000
+
+
+from pathlib import Path
+class operacionesGeometricas:
+    def __init__(self,**datos):
+        self.source = Path(datos.get("source",""))
+        self.layer = datos.get("layer","")
+        self.crs = datos.get("crs","EPSG:6372")
+        self.metodo = datos.get("metodo","")
+        self.dirOut = Path(datos.get("dirOut",""))
+        getattr(self,self.metodo)()
+   
+    def convertir2parquet(self):
+        try:
+            ddf = dgeo.read_file(self.source,layer=self.layer,npartitions=32).to_crs(crs=self.crs) if self.source.suffix==".gpkg" else dgeo.read_file(self.source,npartitions=32).to_crs(crs=self.crs)
+            #ddf6372 = ddf.to_crs(crs="EPSG:6372") if ddf.crs.to_string()!="EPSG:6372" else ddf
+            print(ddf)
+            self.dirOut = self.source.parent.joinpath(self.layer+".parquet")
+            print(ddf.crs)
+            import shutil
+            if self.dirOut.is_dir():
+                shutil.rmtree(self.dirOut)
+            elif self.dirOut.exists():
+                self.dirOut.unlink()
+            ddf.to_parquet(self.dirOut,compression="snappy")
+            self.dirOut.rename(f"{str(self.dirOut.parent)}\\{self.dirOut.stem}")
+            self.unir_particiones()
+            
+        except Exception as e:
+            print(f"Error al convertir a parquet: {e}")
+    def unir_particiones(self):
+        import pyarrow.dataset as ds
+        import pyarrow.parquet as pq
+        folder = self.dirOut
+        dataset = ds.dataset(str(folder),format="parquet",partitioning="hive")
+        scanner= dataset.scanner(batch_size=50_000)
+        with pq.ParquetWriter(str(folder.parent)+"\\"+folder.stem+".parquet",schema=dataset.schema,compression="zstd",compression_level=3) as writer:
+            for batch in scanner.to_batches():
+                writer.write_batch(batch)
+        print("Unión completada con exito")
+        
+    def reproyectar(self):
+        tmp = geo.read_file(self.source,layer=self.layer,rows=1) if self.source.suffix==".gpkg" else geo.read_file(self.source,rows=1)
+        if tmp.crs.to_string()==self.crs:
+            print(tmp.crs.to_string())
+            self.dirOut = f"La capa {self.layer} ya se tienen una sistema de coordenadas {self.crs}"
+        else:
+            ddf = geo.read_file(self.source,layer=self.layer).to_crs(crs=self.crs) if self.source.suffix == ".gpkg" else geo.read_file(self.source).to_crs(crs=self.crs)
+            try:
+                if self.source.suffix ==".gpkg":
+                    self.dirOut = f"{self.source}  capa: {self.layer}_{self.crs.split(":")[1]}"  
+                    ddf.to_file(self.source,layer=f"{self.layer}_{self.crs.split(":")[1]}",driver="GPKG",overwrite=True)
+                else:
+                    self.dirOut = self.source.parent.joinpath(f"{self.layer}_{self.crs.split(":")[1]}{self.source.suffix}")
+                    ddf.to_file(self.dirOut,driver="ESRI Shapefile")
+            except Exception as e:
+                print(f"Error al reproyectar: {e}")
+
+
+
+
+
 
 
 def list_geopackage_layers(source_path: Path) -> list[str]:

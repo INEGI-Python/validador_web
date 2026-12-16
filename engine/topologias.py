@@ -9,9 +9,12 @@ from pathlib import Path
 import sys,os
 import psutil
 import datetime as dt   
+import traceback
+from subprocess import run as cmd
+
+from app.routes.api import tareas,tareas_bloqueada
 from dotenv import load_dotenv
 load_dotenv()
-from subprocess import run as cmd
 
 
 
@@ -21,20 +24,31 @@ from subprocess import run as cmd
 RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 NATIONAL_POLYGON = RESOURCE_ROOT / "engine" / "poligono_nacional_a.parquet"
 
+
+def errorExcept(exc):
+    tarea_id = os.environ.get("tarea_id")
+    detalle = traceback.format_exc()
+    print("Error durante la validación")
+    with tareas_bloqueada:
+        tareas[tarea_id]["estado"]= "Fallido"
+        tareas[tarea_id]["mensaje"]="Ocurrio un error durante la validación"
+        tareas[tarea_id]["error"] = str(exc)
+        tareas[tarea_id]["tipo_error"] = type(exc).__name__
+        tareas[tarea_id]["traceback"] = detalle
+
+
 def fecha(t = dt.datetime.today()):
     mes = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]
     d = str(t)[5:-5]
     return f"| {d[3:5]} de {mes[int(d[0:2])-1] } {d[6:]} |"
 
 
-def log(txt,tipo=0):
+def log(txt):
     a = open("depurar.log","a+")
-    if tipo == 1:
-        cmd(["color","4"],shell=True)
     msg = f"{fecha()} | {os.environ.get("tarea_id")} - {txt}\n"
     a.write(msg)
     a.close()
-    cmd(["color","0"],shell=True)
+
 
 
 
@@ -85,7 +99,7 @@ class Topo:
         _capaAux=dgeo.read_parquet(_aux,gather_spatial_partitions=False,columns=campos).repartition(npartitions=self.particiones.get("_particiones",8))
         return _capaAux.spatial_shuffle(by="hilbert")
     def get_capa(self,spatial=False):
-        return self.__capa.spatial_shuffle(by="hilbert",npartitions=self.particiones) if spatial else self.__capa
+        return self.__capa.spatial_shuffle(by="hilbert",npartitions=self.particiones.get("_particiones",8)) if spatial else self.__capa
 
     def _iterar_lotes_geoparquet(self, ruta, batch_size=2000):
         import pyarrow.dataset as parquet_dataset
@@ -136,10 +150,9 @@ class Topo:
             del capaVali, dentro, afuera,capas, array_dentro
         except Exception as e:            
             self.errores[k] = dict(status="error",cantidad=0,descripcion=f"Ocurrió un error al ejecutar esta regla {k} - {e}")
-            log(e)
-            print(e)
+            errorExcept(e)
         finally:
-            log("Finalizo Fuera de")
+            print("Finalizo Fuera de")
 
     def nodos_colgantes(self,k):
         ini=t()
@@ -486,61 +499,6 @@ class Topo:
     
     
 
-from pathlib import Path
-class operacionesGeometricas:
-    def __init__(self,**datos):
-        self.source = Path(datos.get("source",""))
-        self.layer = datos.get("layer","")
-        self.crs = datos.get("crs","EPSG:6372")
-        self.metodo = datos.get("metodo","")
-        self.dirOut = Path(datos.get("dirOut",""))
-        getattr(self,self.metodo)()
-   
-    def convertir2parquet(self):
-        try:
-            ddf = dgeo.read_file(self.source,layer=self.layer,npartitions=32).to_crs(crs=self.crs) if self.source.suffix==".gpkg" else dgeo.read_file(self.source,npartitions=32).to_crs(crs=self.crs)
-            #ddf6372 = ddf.to_crs(crs="EPSG:6372") if ddf.crs.to_string()!="EPSG:6372" else ddf
-            print(ddf)
-            self.dirOut = self.source.parent.joinpath(self.layer+".parquet")
-            print(ddf.crs)
-            import shutil
-            if self.dirOut.is_dir():
-                shutil.rmtree(self.dirOut)
-            elif self.dirOut.exists():
-                self.dirOut.unlink()
-            ddf.to_parquet(self.dirOut,compression="snappy")
-            self.dirOut.rename(f"{str(self.dirOut.parent)}\\{self.dirOut.stem}")
-            self.unir_particiones()
-            
-        except Exception as e:
-            print(f"Error al convertir a parquet: {e}")
-    def unir_particiones(self):
-        import pyarrow.dataset as ds
-        import pyarrow.parquet as pq
-        folder = self.dirOut
-        dataset = ds.dataset(str(folder),format="parquet",partitioning="hive")
-        scanner= dataset.scanner(batch_size=50_000)
-        with pq.ParquetWriter(str(folder.parent)+"\\"+folder.stem+".parquet",schema=dataset.schema,compression="zstd",compression_level=3) as writer:
-            for batch in scanner.to_batches():
-                writer.write_batch(batch)
-        print("Unión completada con exito")
-        
-    def reproyectar(self):
-        tmp = geo.read_file(self.source,layer=self.layer,rows=1) if self.source.suffix==".gpkg" else geo.read_file(self.source,rows=1)
-        if tmp.crs.to_string()==self.crs:
-            print(tmp.crs.to_string())
-            self.dirOut = f"La capa {self.layer} ya se tienen una sistema de coordenadas {self.crs}"
-        else:
-            ddf = geo.read_file(self.source,layer=self.layer).to_crs(crs=self.crs) if self.source.suffix == ".gpkg" else geo.read_file(self.source).to_crs(crs=self.crs)
-            try:
-                if self.source.suffix ==".gpkg":
-                    self.dirOut = f"{self.source}  capa: {self.layer}_{self.crs.split(":")[1]}"  
-                    ddf.to_file(self.source,layer=f"{self.layer}_{self.crs.split(":")[1]}",driver="GPKG",overwrite=True)
-                else:
-                    self.dirOut = self.source.parent.joinpath(f"{self.layer}_{self.crs.split(":")[1]}{self.source.suffix}")
-                    ddf.to_file(self.dirOut,driver="ESRI Shapefile")
-            except Exception as e:
-                print(f"Error al reproyectar: {e}")
 
 
 #  Geografia.5487

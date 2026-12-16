@@ -6,13 +6,10 @@ from tkinter import Tk, filedialog
 from  concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import uuid
-from engine.topologias import operacionesGeometricas as og
 import traceback
 from app.services.geospatial import (
-    convert_geopackage_layer_to_parquet,
-    list_geopackage_layers,
-    reproject_geopackage_layers,
-    reproject_layer,
+    operacionesGeometricas,
+    list_geopackage_layers
 )
 from app.services.validation_service import prepare_and_validate
 from app.services.rules_service import (
@@ -22,12 +19,27 @@ from app.services.rules_service import (
     set_layer_enabled,
     set_rule_enabled,
 )
+from dotenv import load_dotenv
+load_dotenv()
+
 
 api_bp = Blueprint("api", __name__)
 
 ejecutor = ThreadPoolExecutor(max_workers=1)
 tareas = {}
-tareas_bloqueada = Lock() 
+tareas_bloqueada = Lock()
+
+def errorExcept(exc):
+    tarea_id = os.environ.get("tarea_id")
+    detalle = traceback.format_exc()
+    print(f"ERROR EXCEPT: {detalle}")
+    with tareas_bloqueada:
+        tareas[tarea_id]["estado"]= "Fallido"
+        tareas[tarea_id]["mensaje"]="Ocurrio un error durante la validación"
+        tareas[tarea_id]["error"] = str(exc)
+        tareas[tarea_id]["tipo_error"] = type(exc).__name__
+        tareas[tarea_id]["traceback"] = detalle
+    
 
 
 def _get_environ_names():
@@ -195,20 +207,9 @@ def validate(tarea_id:str,data):
             tareas[tarea_id]["progreso"] = 100
             tareas[tarea_id]["mensaje"] = "Proceso Terminado con éxito"
             tareas[tarea_id]["resultado"] = result
-    except ValueError as exc:
-        detalle = traceback.format_exc()
-        print("Error durante la validación")
-        with tareas_bloqueada:
-            tareas[tarea_id]["estado"]= "Fallido"
-            tareas[tarea_id]["mensaje"]="Ocurrio un error "
-            tareas[tarea_id]["error"] = str(exc)
-            tareas[tarea_id]["tipo_error"] = type(exc).__name__
-            tareas[tarea_id]["traceback"] = detalle
     except Exception as exc:
-        with tareas_bloqueada:
-            tareas[tarea_id]["estado"]= "Fallido"
-            tareas[tarea_id]["mensaje"]="Ocurrio un error durante la validación"
-            tareas[tarea_id]["error"] = str(exc)
+        errorExcept(exc)
+ 
         
 
 
@@ -227,7 +228,7 @@ def reproject(tarea_id:str,datos):
         for name in selected_layers:
             print(name)
             tareas[tarea_id]["mensaje"] = f"Reproyectando Capa: {name}"
-            result.append(str(og(source=source,layer=name,metodo="reproyectar",crs=crs).dirOut))
+            result.append(str(operacionesGeometricas(source=source,layer=name,metodo="reproyectar",crs=crs).dirOut))
 
         with tareas_bloqueada:
             tareas[tarea_id]["estado"] ="Completado"
@@ -252,7 +253,7 @@ def convert(tarea_id:str,datos):
         for name in selected_layers:
             print(name)
             tareas[tarea_id]["mensaje"] = f"Convirtiendo Capa: {name}"
-            result.append(str(og(source=source,layer=name,metodo="convertir2parquet").dirOut))
+            result.append(str(operacionesGeometricas(source=source,layer=name,metodo="convertir2parquet").dirOut))
         with tareas_bloqueada:
             tareas[tarea_id]["estado"] ="Completado"
             tareas[tarea_id]["progreso"] = 100
@@ -267,33 +268,42 @@ def convert(tarea_id:str,datos):
 
 @api_bp.post("/comenzar_tarea")
 def comenzar_tarea():
-    data=request.get_json(silent=True) or {}
-    os.environ["tarea_id"] = str(uuid.uuid4())
-    tarea_id = os.environ.get("tarea_id")
-    with tareas_bloqueada:
-        tareas[tarea_id]={
-            "id":tarea_id,
-            "estado":"Iniciando",
-            "progreso":0,
-            "mensaje":"Tarea iniciada....",
-            "resultado":None,
-            "error":None,
-            "contador":1
-        }
+    try:
+        data=request.get_json(silent=True) or {}
+        os.environ["tarea_id"] = str(uuid.uuid4())
+        tarea_id = os.environ.get("tarea_id")
+        with tareas_bloqueada:
+            tareas[tarea_id]={
+                "id":tarea_id,
+                "estado":"Iniciando",
+                "progreso":0,
+                "mensaje":"Tarea iniciada....",
+                "resultado":None,
+                "error":None,
+                "contador":1
+            }
 
-    ejecutor.submit(eval(data["accion"]),tarea_id,data)
-    return jsonify(tareas[tarea_id]),202
+        ejecutor.submit(eval(data["accion"]),tarea_id,data)
+        return jsonify(tareas[tarea_id]),202
+    except Exception as e:
+        errorExcept(e)
+        return jsonify(dict(os.environ.get("tareas").get(tarea_id))),500
+        
 
 @api_bp.get("/estado_trabajos/<tarea_id>")
 def estado_trabajos(tarea_id:str):
-    with tareas_bloqueada:
-        tareas[tarea_id]["contador"]+=1
-        tarea=tareas.get(tarea_id)
-        if not tarea:
-            return jsonify({"ok":False,"error":"Tarea no encontrada"}),404
-        tarea["mensaje"] += "."
-        snapshot = dict(tarea)
-    return jsonify(snapshot),200
+    try:
+        with tareas_bloqueada:
+            tareas[tarea_id]["contador"]+=1
+            tarea=tareas.get(tarea_id)
+            if not tarea:
+                return jsonify({"ok":False,"error":"Tarea no encontrada"}),404
+            tarea["mensaje"] += "."
+            snapshot = dict(tarea)
+        return jsonify(snapshot),200
+    except Exception as e:
+        errorExcept(e)
+        return jsonify(dict(tareas.get(tarea_id))),500
 
 
 

@@ -1,7 +1,5 @@
-import shutil
 import uuid
 from pathlib import Path
-from flask import current_app
 from werkzeug.utils import secure_filename
 
 from engine.adapter import discover_parquet_layers, validate_layer
