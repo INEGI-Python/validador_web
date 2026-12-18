@@ -57,9 +57,9 @@ class Topo:
         self.tarea_id = tarea_id
         self.errores = {}
         self.cpuServer = self.checaCPU()
-        self.particiones = self._particiones_por_tamano()
-        self.__capa = self.capaVali()
-        print(self.__capa)
+        self.particiones = self._particiones_por_tamano(capa)
+        self._capa = dgeo.read_parquet(f"{ruta}{capa}.parquet",gather_spatial_partitions=False,columns=campos).repartition(npartitions=self.particiones.get("_particiones",8))
+        print(self._capa)
 
     def checaCPU(self):
         ram_gb = psutil.virtual_memory().total / (1024**3)
@@ -71,7 +71,8 @@ class Topo:
     
     def tamCapa(self, capa=None):
         """Devuelve el tamaño en bytes del geoparquet sin cargar sus datos."""
-        archivo = Path(self.ruta) / f"{capa or self.capa}.parquet"
+        archivo = Path(f"{self.ruta}/{capa}")
+        print(archivo)
         if archivo.is_file():
             return archivo.stat().st_size
         return sum(p.stat().st_size for p in archivo.rglob("*") if p.is_file()) if archivo.is_dir() else 0
@@ -79,7 +80,7 @@ class Topo:
     def _particiones_por_tamano(self, capa=None):
         # Apunta a particiones de hasta 128 MiB y evita exceder dos por núcleo.
         tamano = self.tamCapa(capa)/1024/1024
-        particiones = int(tamano/128)
+        particiones = int(tamano/125) if tamano>=128 else 1
         tam_part = tamano/particiones
         particion=dict(_particiones=particiones,tamParticion=tam_part,tamanoFile=tamano)
         print(particion)
@@ -90,14 +91,13 @@ class Topo:
         print(self.particiones)
         _capa=dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",gather_spatial_partitions=False,columns=self.campos).repartition(npartitions=self.particiones.get("_particiones",8))
         crs = _capa.crs
-        print(crs)
         log(f"Se cargo la capa {self.capa}")
         return _capa
     def getCapaAux(self,_aux,campos=["geometry"]):
         _capaAux=dgeo.read_parquet(_aux,gather_spatial_partitions=False,columns=campos).repartition(npartitions=self.particiones.get("_particiones",8))
-        return _capaAux.spatial_shuffle(by="hilbert")
+        return _capaAux
     def get_capa(self,spatial=False):
-        return self.__capa
+        return self.__capa.spatial_shuffle(by="hilbert")
 
     def _iterar_lotes_geoparquet(self, ruta, batch_size=2000):
         import pyarrow.dataset as parquet_dataset
@@ -121,8 +121,8 @@ class Topo:
 
 
     def fuera_de(self,k):
-        log(f"| {k} | Inicia reglas. Creando indie espacial...")
-        capaVali = self.get_capa().spatial_shuffle(by="hilbert")
+        log(f"| {k} | Inicia reglas. Creando indice espacial...")
+        capaVali = self.get_capa()
         log(f"| {k} | FIN de Spatial shuffle")
         ini=t()
         capas = self.reglas[k]['capas']
