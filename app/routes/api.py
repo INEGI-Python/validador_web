@@ -179,14 +179,14 @@ def seleccionar_archivo(multi):
 
 
 
-def actualizar_tarea(tarea_id, mensaje=None, estado=None,_regla=None,activa=None):
+def actualizar_tarea(tarea_id:str, mensaje:str="", estado=None,_regla:str="",activa=None):
     with tareas_bloqueada:
         tareas[tarea_id]["contador"] += 1
         tareas[tarea_id]["mensaje"] = mensaje if mensaje is not None else tareas[tarea_id].get("mensaje", "")
         tareas[tarea_id]["estado"] = estado if estado is not None else tareas[tarea_id].get("estado", "")
         if activa is not None:
             tareas[tarea_id]["regla_activa"]=activa
-        if _regla is not None:
+        if _regla=="":
             tareas[tarea_id]["reglas_ejecutadas"].append(_regla)
 
 ##@api_bp.post("/validate")
@@ -268,10 +268,10 @@ def convert(tarea_id:str,datos):
 
 @api_bp.post("/comenzar_tarea")
 def comenzar_tarea():
+    os.environ["tarea_id"] = str(uuid.uuid4())
+    tarea_id = os.environ.get("tarea_id","")
     try:
         data=request.get_json(silent=True) or {}
-        os.environ["tarea_id"] = str(uuid.uuid4())
-        tarea_id = os.environ.get("tarea_id")
         with tareas_bloqueada:
             tareas[tarea_id]={
                 "id":tarea_id,
@@ -287,7 +287,7 @@ def comenzar_tarea():
         return jsonify(tareas[tarea_id]),202
     except Exception as e:
         errorExcept(e)
-        return jsonify(dict(os.environ.get("tareas").get(tarea_id))),500
+        return jsonify(tareas[tarea_id]),500
         
 
 @api_bp.get("/estado_trabajos/<tarea_id>")
@@ -303,7 +303,7 @@ def estado_trabajos(tarea_id:str):
         return jsonify(snapshot),200
     except Exception as e:
         errorExcept(e)
-        return jsonify(dict(tareas.get(tarea_id))),500
+        return jsonify(tareas[tarea_id]),500
 
 
 

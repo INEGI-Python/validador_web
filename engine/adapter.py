@@ -2,7 +2,7 @@ from pathlib import Path
 import ast
 from app.services.rules_service import RULE_METHODS, load_rules
 import app.routes.api
-from .topologias import Topo
+import engine.topologias as top
 #from multiprocessing import Pool,cpu_count
 
 def discover_parquet_layers(folder: Path):
@@ -12,9 +12,9 @@ def _run_rule(**args):
     
     topo =args.get("topo",{})
     _capa = topo.capa
-    _rule_name = args.get("_regla_name")
+    _rule_name = args.get("_regla_name","")
     _reglas = args.get("_reglas",{})
-    app.routes.apiactualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",None,_rule_name)
+    app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",_rule_name,_rule_name)
     try:
         method_name = _reglas.get("metodo")
         if method_name:
@@ -24,7 +24,7 @@ def _run_rule(**args):
 
             print(f" INICIA REGLA {_rule_name} de la CAPA {_capa} USANDO EL METODO {method_name}")
             getattr(topo, method_name)(_rule_name)
-            app.routes.apiactualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",_rule_name)
+            app.routes.api.actualizar_tarea(topo.tarea_id, f"{_capa} - Validando regla: {_rule_name}", "validando",_rule_name,_rule_name)
             return None if len(topo.errores.get("capas_faltantes",[]))==0 else {"rule":_rule_name,"message":topo.errores.get("capas_faltantes")}
         
         expression = ast.parse(_reglas["funcion"], mode="eval").body
@@ -44,7 +44,7 @@ def _run_rule(**args):
         getattr(topo, expression.func.attr)(expression.args[0].value)
         return None
     except Exception as e:
-        app.routes.apierrorExcept(e)
+        app.routes.api.errorExcept(e)
         return {"rule":_rule_name, "message": str(e)}
 
 
@@ -86,7 +86,7 @@ def validate_layer(folder: Path, layer_name: str, layer_rules:dict, tarea_id=Non
 
     # Tu motor concatena ruta + capa + '.parquet', por eso conservamos '/' final.
     route = str(folder.resolve()) + "/"
-    topo = Topo(route, layer_name, rules, tarea_id=tarea_id,campos=None)
+    topo = top.Topo(route, layer_name, rules, tarea_id=tarea_id,campos=None)
     execution_errors = []
     execution_errors =[e for e in [_run_rule(topo=topo,_regla_name=r,_reglas=v) for r,v in  topo.reglas.items()] if e is not None]
     print(execution_errors)

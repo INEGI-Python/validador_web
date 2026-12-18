@@ -4,7 +4,7 @@ import tempfile
 import uuid
 import zipfile
 from pathlib import Path
-
+import os
 import geopandas as geo
 import dask_geopandas as dgeo
 
@@ -40,7 +40,7 @@ class operacionesGeometricas:
             elif self.dirOut.exists():
                 self.dirOut.unlink()
             ddf.to_parquet(self.dirOut,compression="snappy")
-            self.dirOut.rename(f"{str(self.dirOut.parent)}\\{self.dirOut.stem}")
+            self.dirOut=self.dirOut.rename(f"{str(self.dirOut.parent)}\\{self.dirOut.stem}")
             self.unir_particiones()
             
         except Exception as e:
@@ -49,11 +49,19 @@ class operacionesGeometricas:
         import pyarrow.dataset as ds
         import pyarrow.parquet as pq
         folder = self.dirOut
+        print(folder)
         dataset = ds.dataset(str(folder),format="parquet",partitioning="hive")
         scanner= dataset.scanner(batch_size=50_000)
-        with pq.ParquetWriter(str(folder.parent)+"\\"+folder.stem+".parquet",schema=dataset.schema,compression="zstd",compression_level=3) as writer:
+        a=str(folder.parent)+"\\"+folder.stem+".parquet"
+        with pq.ParquetWriter(a,schema=dataset.schema,compression="zstd",compression_level=3) as writer:
             for batch in scanner.to_batches():
                 writer.write_batch(batch)
+        for a in folder.iterdir():
+            os.remove(a)
+        os.rmdir(folder)
+        print("LEYENDO DE NUEVO EL PARQUET")
+        tmp = geo.read_parquet(a).to_crs("ESPG:6372")
+        tmp.to_file(a,index=False,overwrite=True,crs="EPSG:6372")
         print("Unión completada con exito")
         
     def reproyectar(self):

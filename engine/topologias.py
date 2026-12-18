@@ -17,10 +17,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-
-
-
-
 RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 NATIONAL_POLYGON = RESOURCE_ROOT / "engine" / "poligono_nacional_a.parquet"
 
@@ -93,13 +89,15 @@ class Topo:
     def capaVali(self):
         print(self.particiones)
         _capa=dgeo.read_parquet(f"{self.ruta}{self.capa}.parquet",gather_spatial_partitions=False,columns=self.campos).repartition(npartitions=self.particiones.get("_particiones",8))
+        crs = _capa.crs
+        print(crs)
         log(f"Se cargo la capa {self.capa}")
         return _capa
     def getCapaAux(self,_aux,campos=["geometry"]):
         _capaAux=dgeo.read_parquet(_aux,gather_spatial_partitions=False,columns=campos).repartition(npartitions=self.particiones.get("_particiones",8))
         return _capaAux.spatial_shuffle(by="hilbert")
     def get_capa(self,spatial=False):
-        return self.__capa.spatial_shuffle(by="hilbert",npartitions=self.particiones.get("_particiones",8)) if spatial else self.__capa
+        return self.__capa
 
     def _iterar_lotes_geoparquet(self, ruta, batch_size=2000):
         import pyarrow.dataset as parquet_dataset
@@ -118,13 +116,13 @@ class Topo:
         buffer = capaVali.buffer(1)
         buffer = geo.GeoDataFrame(geometry=buffer, crs= capaVali.crs)
         d_buff = dgeo.from_geopandas(buffer,npartitions=self.particiones.get("_particiones",8)).spatial_shuffle(by="hilbert")
-        juntos = dgeo.sjoin(capaVali,d_buff,how="inner",predicate="")
+        juntos = dgeo.sjoin(capaVali,d_buff,how="inner",predicate="touch")
 
 
 
     def fuera_de(self,k):
         log(f"| {k} | Inicia reglas. Creando indie espacial...")
-        capaVali = self.get_capa(True)
+        capaVali = self.get_capa().spatial_shuffle(by="hilbert")
         log(f"| {k} | FIN de Spatial shuffle")
         ini=t()
         capas = self.reglas[k]['capas']
@@ -133,7 +131,7 @@ class Topo:
             _capa = Path(self.ruta).joinpath(f"{c}.parquet")
             _aux = NATIONAL_POLYGON if c=="poligono_nacional_a" else _capa
             if _aux.exists():
-                ddf = self.getCapaAux(_aux,['geoid','geometry'])
+                ddf = self.getCapaAux(_aux,['geometry'])
                 if capaVali.crs != ddf.crs: ddf = ddf.to_crs(capaVali.crs)
                 dentro = dgeo.sjoin(capaVali,ddf, how="inner", predicate="within")
                 print(dentro)
@@ -156,7 +154,7 @@ class Topo:
 
     def nodos_colgantes(self,k):
         ini=t()
-        capaVali = self.get_capa()
+        capaVali = self.get_capa().spatial_shuffle(by="hilbert")
         tol = self.reglas.get(k, {}).get('tolerancia', 0.0)
         log(f"Obteniendo Dangles de la capa {self.capa.upper()} usando una tolerancia de {tol}")
 
